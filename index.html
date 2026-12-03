@@ -1,0 +1,853 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Étude art lessons</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400;500&family=Jost:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday learning, hushed and elegant like a museum shop
+   IDEA a perfume box / exhibition poster: thin wide serif caps over a painted panel
+   PICTURE impressionist paintings brushed live on canvas, one per unit, tappable in lessons
+   COLOUR warm stone ground, charcoal ink, Monet pastels: lavender, ice blue, blush, sage
+   TYPE Cormorant Garamond light caps for display + Jost for text
+   LAYOUT path column + taste sidebar on laptop; one column with bottom tabs on phone */
+:root{color-scheme:light dark;--bg:light-dark(#ECEAE4,#17161D);--paper:light-dark(#F7F6F2,#201E28);--ink:light-dark(#2A2833,#ECE9F1);--mute:light-dark(#6B6875,#A9A5B6);--line:light-dark(#D8D5CC,#36333F);--lav:light-dark(#B4ACD6,#8C83BE);--lavs:light-dark(#E2DEF0,#2D2940);--ice:light-dark(#C4D8E8,#3B5368);--blush:light-dark(#EED6D2,#4A3437);--rose:light-dark(#B5706B,#E6A6A0);--sage:light-dark(#AEBB73,#97A85E);--sages:light-dark(#E6EBCF,#2C3320);--saged:light-dark(#56652A,#CBD99A);--gold:light-dark(#E2CF9C,#7C6A3E)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Jost,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Cormorant Garamond",Georgia,serif;font-weight:400;line-height:1.05;letter-spacing:-.01em;margin:0;text-wrap:balance}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,a:focus-visible{outline:2px solid var(--lav);outline-offset:3px}
+svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;flex:none}
+canvas.pt{display:block;width:100%;height:100%;background:var(--line)}
+.caps{font-family:"Cormorant Garamond",Georgia,serif;font-weight:300;text-transform:uppercase;letter-spacing:.06em}
+.lab{font-size:13px;letter-spacing:.16em;text-transform:uppercase;color:var(--mute);margin:0}
+.btn{border:0;border-radius:999px;padding:13px 28px;min-height:48px;background:var(--ink);color:var(--bg);font-weight:500;letter-spacing:.04em}
+.btn:disabled{opacity:.35;cursor:default}
+.btn.ghost{background:transparent;color:var(--ink);border:1.5px solid var(--line)}
+.btn.sage{background:var(--saged);color:var(--bg)}
+.btn.rose{background:var(--rose);color:var(--bg)}
+header{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);display:flex;align-items:center;gap:16px;padding:10px max(4vw,16px)}
+.mark{font-size:30px;margin:0;line-height:1}
+nav.tabs{display:flex;gap:4px;margin-inline:auto}
+nav.tabs button{background:none;border:0;padding:10px 16px;min-height:44px;border-radius:999px;color:var(--mute);display:flex;align-items:center;gap:8px}
+nav.tabs button.on{color:var(--ink);background:var(--paper)}
+.stats{display:flex;gap:14px;align-items:center;font-variant-numeric:tabular-nums;white-space:nowrap}
+.stats span{display:flex;align-items:center;gap:5px}
+.wrap{max-width:1180px;margin:0 auto;padding:28px max(4vw,16px) 120px;display:grid;gap:40px}
+@media(min-width:1000px){.wrap{grid-template-columns:minmax(0,1fr) 320px}.wrap.solo{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:999px){nav.tabs{position:fixed;bottom:0;left:0;right:0;margin:0;justify-content:space-around;background:var(--bg);border-top:1px solid var(--line);padding:6px 8px calc(6px + env(safe-area-inset-bottom,0px))}nav.tabs button{flex-direction:column;gap:2px;font-size:13px;padding:6px 14px}aside.side{display:none}.stats{margin-left:auto}}
+@media(max-width:420px){.stats .xpw{display:none}}
+.col{max-width:600px;width:100%;margin:0 auto}
+/* path */
+.unit{margin-bottom:56px}
+.ban{height:150px;border-radius:3px;overflow:hidden}
+.uh{display:flex;justify-content:space-between;align-items:end;gap:16px;padding:16px 0 4px;border-bottom:1px solid var(--line)}
+.uh h2{font-size:clamp(30px,5vw,40px)}
+.pct{font-size:14px;color:var(--mute);white-space:nowrap}
+.nodes{display:grid;justify-items:center;gap:22px;padding:52px 0 6px}
+.node{position:relative;width:72px;height:72px;border-radius:50%;border:0;display:grid;place-items:center;transform:translateX(var(--x));background:var(--line);color:var(--mute);box-shadow:0 5px 0 color-mix(in srgb,var(--line) 70%,#000)}
+.node svg.i{width:28px;height:28px}
+.node.done{background:var(--sage);color:#2B3312;box-shadow:0 5px 0 color-mix(in srgb,var(--sage) 70%,#000)}
+.node.cur{background:var(--lav);color:#24203A;box-shadow:0 5px 0 color-mix(in srgb,var(--lav) 65%,#000)}
+.node.cur::after{content:"";position:absolute;inset:-9px;border-radius:50%;border:2px solid var(--lav);animation:pulse 2.4s ease-in-out infinite}
+.node:active:not(:disabled){transform:translateX(var(--x)) translateY(4px);box-shadow:0 1px 0 transparent}
+.node:disabled{cursor:default}
+.tip{position:absolute;bottom:calc(100% + 14px);left:50%;transform:translateX(-50%);background:var(--paper);border:1px solid var(--line);color:var(--ink);padding:6px 14px;border-radius:999px;font-size:14px;white-space:nowrap}
+@keyframes pulse{50%{transform:scale(1.08);opacity:.35}}
+@media(prefers-reduced-motion:reduce){.node.cur::after{animation:none}}
+/* side */
+aside.side{display:grid;gap:20px;align-content:start;position:sticky;top:86px}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:6px;padding:20px}
+.card h3{font-size:26px;margin-bottom:12px}
+.goal{display:flex;gap:18px;align-items:center}
+.ring{width:84px;height:84px;flex:none}
+.bars{display:grid;gap:10px}
+.bar{display:grid;grid-template-columns:9.5em minmax(0,1fr) 3em;gap:10px;align-items:center;font-size:14px}
+.bar i{display:block;height:8px;border-radius:9px;background:var(--lavs);overflow:hidden}
+.bar i b{display:block;height:100%;border-radius:9px}
+.bar span:last-child{text-align:right;color:var(--mute);font-variant-numeric:tabular-nums}
+.pick{display:grid;gap:12px}
+.pick .art{aspect-ratio:4/3;border-radius:3px;overflow:hidden}
+.note{font-size:13px;color:var(--mute)}
+/* explore */
+.ttl{font-size:clamp(40px,7vw,56px);margin-bottom:6px}
+.sec{margin-top:44px}
+.sec>h2{font-size:32px;margin-bottom:16px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,210px),1fr));gap:22px}
+.tile{background:none;border:0;padding:0;text-align:left;display:grid;gap:8px}
+.tile .art{aspect-ratio:4/3;border-radius:3px;overflow:hidden}
+.tile h3{font-size:24px}
+.tile p{margin:0;font-size:14px;color:var(--mute)}
+.tl{border-top:1px solid var(--line)}
+.tlr{display:grid;grid-template-columns:minmax(0,11em) minmax(0,1fr);gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line);background:none;border-left:0;border-right:0;border-top:0;width:100%;text-align:left;min-height:48px}
+.tlr .tr{position:relative;height:22px}
+.tlr .tr b{position:absolute;top:0;bottom:0;border-radius:3px}
+.tlr small{display:block;color:var(--mute);font-size:13px}
+.ticks{display:grid;grid-template-columns:minmax(0,11em) minmax(0,1fr);gap:12px;font-size:13px;color:var(--mute)}
+.ticks div{position:relative;height:20px}
+.ticks span{position:absolute;transform:translateX(-50%)}
+@media(max-width:520px){.tlr,.ticks{grid-template-columns:minmax(0,7.5em) minmax(0,1fr)}.ticks .odd{display:none}}
+/* you */
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(8em,1fr));gap:12px;margin:20px 0 28px}
+.kpis div{border-top:1px solid var(--line);padding-top:10px}
+.kpis b{display:block;font:300 40px/1 "Cormorant Garamond",serif}
+.seg{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 18px}
+.seg button{border:1.5px solid var(--line);background:none;border-radius:999px;padding:9px 16px;min-height:44px}
+.seg button.on{border-color:var(--ink);background:var(--paper)}
+/* overlays */
+.ov{position:fixed;inset:0;z-index:20;background:var(--bg);overflow-y:auto}
+.ov[hidden],.sh[hidden]{display:none}
+.ob{max-width:820px;margin:0 auto;padding:clamp(24px,5vw,56px) max(4vw,16px) 40px;display:grid;gap:22px;min-height:100%;align-content:start}
+.ob .mark{font-size:clamp(56px,12vw,104px);letter-spacing:.1em}
+.obg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+@media(max-width:600px){.obg{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.opt{border:1.5px solid var(--line);background:var(--paper);border-radius:6px;padding:0;overflow:hidden;text-align:left;display:grid}
+.opt .art{aspect-ratio:1;pointer-events:none}
+.opt span{padding:10px 12px;font-size:15px;line-height:1.3}
+.opt.on{border-color:var(--ink);box-shadow:0 0 0 2px var(--ink)}
+.choice{border:1.5px solid var(--line);background:var(--paper);border-radius:12px;padding:16px 18px;text-align:left;display:grid;gap:2px;min-height:56px;width:100%}
+.choice b{font-weight:500}
+.choice small{color:var(--mute);font-size:14px}
+.choice.on{border-color:var(--ink);box-shadow:0 0 0 1px var(--ink)}
+.dots{display:flex;gap:6px}.dots i{width:28px;height:3px;background:var(--line);border-radius:3px}.dots i.on{background:var(--ink)}
+/* lesson */
+.ls{min-height:100%;display:grid;grid-template-rows:auto 1fr auto}
+.lt{display:flex;align-items:center;gap:14px;max-width:720px;width:100%;margin:0 auto;padding:16px max(4vw,16px)}
+.lt .x{background:none;border:0;width:44px;height:44px;display:grid;place-items:center;color:var(--mute)}
+.prog{flex:1;height:10px;background:var(--line);border-radius:9px;overflow:hidden}
+.prog b{display:block;height:100%;background:var(--sage);border-radius:9px;transition:width .4s}
+.hearts{display:flex;align-items:center;gap:5px;color:var(--rose);font-variant-numeric:tabular-nums}
+.hearts svg{fill:currentColor}
+.lb{max-width:640px;width:100%;margin:0 auto;padding:12px max(4vw,16px) 28px;display:grid;gap:18px;align-content:start}
+.lb h2{font-size:clamp(28px,5vw,36px)}
+.ans{display:grid;gap:10px}
+.ans button{border:1.5px solid var(--line);background:var(--paper);border-radius:14px;padding:14px 16px;min-height:54px;text-align:left;font-size:17px;display:flex;gap:12px;align-items:center;box-shadow:0 3px 0 var(--line)}
+.ans button kbd{font:13px Jost;color:var(--mute);border:1px solid var(--line);border-radius:6px;padding:1px 7px}
+.ans button.on{border-color:var(--lav);background:var(--lavs);box-shadow:0 3px 0 var(--lav)}
+.ans button.ok{border-color:var(--sage);background:var(--sages)}
+.ans button.bad{border-color:var(--rose);background:var(--blush)}
+.tf{grid-template-columns:1fr 1fr}
+.tap{position:relative;aspect-ratio:4/3;border-radius:4px;overflow:hidden;cursor:crosshair;touch-action:manipulation}
+.ringm{position:absolute;width:54px;height:54px;margin:-27px 0 0 -27px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 2px rgba(0,0,0,.45);pointer-events:none}
+.ringm.ok{border-color:#D9E7A6;width:76px;height:76px;margin:-38px 0 0 -38px}
+.mt{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.mt div{display:grid;gap:10px;align-content:start}
+.mt button{border:1.5px solid var(--line);background:var(--paper);border-radius:12px;padding:12px;min-height:56px;font-size:16px;box-shadow:0 3px 0 var(--line)}
+.mt button.on{border-color:var(--lav);background:var(--lavs)}
+.mt button.ok{opacity:.35;border-color:var(--sage);box-shadow:none;cursor:default}
+.mt button.bad{border-color:var(--rose);background:var(--blush)}
+.lf{border-top:1px solid var(--line);background:var(--bg)}
+.lf.ok{background:var(--sages);border-color:var(--sage)}
+.lf.bad{background:var(--blush);border-color:var(--rose)}
+.lfi{max-width:720px;margin:0 auto;padding:18px max(4vw,16px) calc(18px + env(safe-area-inset-bottom,0px));display:flex;gap:18px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.lfi p{margin:0}
+.lfi h3{font-size:28px}
+.lf.ok h3{color:var(--saged)}.lf.bad h3{color:var(--rose)}
+.end{max-width:560px;margin:0 auto;padding:40px max(4vw,16px);display:grid;gap:20px;text-align:center}
+.end .art{aspect-ratio:4/3;border-radius:3px;overflow:hidden}
+.end h2{font-size:clamp(40px,8vw,56px)}
+.chips{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.chips span{border:1px solid var(--line);border-radius:999px;padding:8px 16px;background:var(--paper);white-space:nowrap}
+/* sheet */
+.sh{position:fixed;inset:0;z-index:15;background:color-mix(in srgb,#000 45%,transparent);display:grid;place-items:end center}
+.shi{background:var(--bg);width:min(720px,100%);max-height:92%;overflow-y:auto;border-radius:14px 14px 0 0;padding:0 0 28px}
+.shi .art{height:220px}
+.shb{padding:20px max(4vw,20px);display:grid;gap:14px}
+.shb h2{font-size:clamp(36px,6vw,48px)}
+.shb p{margin:0;max-width:62ch}
+.shb ul{margin:0;padding-left:1.1em}
+.tags{display:flex;flex-wrap:wrap;gap:8px}
+.tags span{background:var(--lavs);border-radius:999px;padding:5px 12px;font-size:14px}
+.shx{position:sticky;top:0;float:right;margin:10px;width:44px;height:44px;border-radius:50%;border:0;background:var(--bg);display:grid;place-items:center;z-index:1}
+@media(min-width:720px){.sh{place-items:center}.shi{border-radius:10px}}
+.nwrap{display:grid;justify-items:center;gap:8px;transform:translateX(var(--x))}
+.nwrap .node{transform:none}
+.nwrap .node:active:not(:disabled){transform:translateY(4px)}
+.nl{font-size:13px;color:var(--mute);letter-spacing:.04em}
+.nl.cur{color:var(--ink);font-weight:500}
+.meta{margin:10px 0 0;font-size:14px;color:var(--mute)}
+.linkish{background:none;border:0;padding:0;cursor:pointer;text-align:left}
+.linkish:hover{color:var(--ink)}
+.src{font-size:13px;color:var(--mute);margin:8px 0 0}
+.src a{color:inherit;text-underline-offset:3px}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:8px}
+.cpt{margin:-10px 0 0;font-size:15px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.tier{font-size:13px;border-radius:999px;padding:3px 10px;background:var(--lavs)}
+.tier.t1{background:var(--ice);color:#1d2a36}.tier.t2{background:var(--lav);color:#24203A}.tier.t3{background:var(--gold);color:#2e2510}
+.lib{border-top:1px solid var(--line);padding:16px 0}
+.lib h3{font-size:24px;margin-bottom:8px}
+.cr{display:grid;grid-template-columns:4.2em minmax(0,1fr);gap:10px;align-items:center;padding:6px 0}
+.cr small{display:block;color:var(--mute);font-size:13px}
+.dots3{display:flex;gap:5px}.dots3 i{width:12px;height:12px;border-radius:50%;border:1.5px solid var(--lav)}.dots3 i.on{background:var(--lav)}
+.tlr.yr{grid-template-columns:8.5em minmax(0,1fr);cursor:pointer}
+.tlr.yr b{font:400 24px/1.1 "Cormorant Garamond",serif}
+.tile.mv{border-top:1px solid var(--line);padding-top:12px}
+.learned{display:grid;gap:8px;justify-items:center}
+@media(max-width:520px){.tlr.yr{grid-template-columns:6em minmax(0,1fr)}.tlr.yr b{font-size:20px}}
+</style>
+</head>
+<body>
+<header>
+  <h1 class="mark caps">Étude</h1>
+  <nav class="tabs" id="tabs"></nav>
+  <div class="stats" id="stats"></div>
+</header>
+<div class="wrap" id="wrap"><main id="main"></main><aside class="side" id="side"></aside></div>
+<div class="sh" id="sh" hidden></div>
+<div class="ov" id="ov" hidden></div>
+<div class="ov" id="ob" hidden></div>
+<script>
+{
+const $=s=>document.querySelector(s);
+const ICON={brush:'<path d="M4 20c3 0 5-1.5 5-4 0-1.2-.8-2-2-2-2 0-3 2-3 6zM9.5 13.5 19 4l1 1-9.5 9.5"/>',book:'<path d="M4 5h6a2 2 0 0 1 2 2v12a2 2 0 0 0-2-2H4zM20 5h-6a2 2 0 0 0-2 2v12a2 2 0 0 1 2-2h6z"/>',check:'<path d="M5 12.5l4.5 4.5L19 7"/>',lock:'<rect x="6" y="11" width="12" height="9" rx="2"/><path d="M9 11V8a3 3 0 0 1 6 0v3"/>',sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"/>',petal:'<path d="M12 3c4 4 4 10 0 18-4-8-4-14 0-18z"/>',heart:'<path d="M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.5-7 10-7 10z"/>',x:'<path d="M6 6l12 12M18 6 6 18"/>',path:'<path d="M6 20c0-4 12-4 12-8S6 8 6 4"/><circle cx="6" cy="4" r="1.5"/><circle cx="6" cy="20" r="1.5"/>',compass:'<circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5z"/>',user:'<circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4.5-6 8-6s7 2 8 6"/>'};
+const ic=(n,c='')=>`<svg class="i ${c}" viewBox="0 0 24 24" aria-hidden="true">${ICON[n]}</svg>`;
+
+/* ---------- painting engine ---------- */
+const rng=seed=>{let s=(seed%2147483646)+1;return()=>(s=s*16807%2147483647)/2147483647};
+const grad=(c,x0,y0,x1,y1,st)=>{const g=c.createLinearGradient(x0,y0,x1,y1);st.forEach((s,i)=>g.addColorStop(i/(st.length-1),s));return g};
+const blob=(c,x,y,rx,ry,col,rot=0)=>{c.fillStyle=col;c.beginPath();c.ellipse(x,y,Math.max(rx,.5),Math.max(ry,.5),rot,0,6.3);c.fill()};
+const SC={
+lilies:{len:.05,wid:.013,ang:(x,y,r)=>(r()-.5)*.35,base(c,W,H,r,u){
+ c.fillStyle=grad(c,0,0,0,H,['#cfc6e6','#aebbe0','#8fb3c9','#7fa69a']);c.fillRect(0,0,W,H);
+ c.globalAlpha=.5;for(let i=0;i<14;i++){c.fillStyle=['#7f9a8a','#9a8fc0','#6f8f7f'][i%3];c.fillRect(r()*W,0,W*(.03+r()*.04),H*(.3+r()*.4))}c.globalAlpha=1;
+ for(let i=0;i<40;i++)blob(c,r()*W,r()*H*.8,W*(.03+r()*.08),H*.007,'#efe9f7');
+ for(let i=0;i<36;i++){const y=H*(.32+r()*.66),s=y/H,x=r()*W;blob(c,x,y,W*.075*s+3,H*.028*s+2,['#6f8f5a','#8fae6a','#5c7d58'][i%3]);if(r()<.4){blob(c,x+W*.01,y-H*.012,u*.02*s+2,u*.014*s+2,'#e9a8bb');blob(c,x+W*.01,y-H*.014,u*.007*s+1,u*.006*s+1,'#fbf0f2')}}}},
+sunrise:{len:.055,wid:.013,ang:(x,y,r)=>(r()-.5)*.25,base(c,W,H,r,u){
+ c.fillStyle=grad(c,0,0,0,H,['#9fb0c4','#b9b6c6','#8ea3b6','#6f8aa3']);c.fillRect(0,0,W,H);
+ c.strokeStyle='#6f7f95';c.lineWidth=u*.008;for(let i=0;i<9;i++){const x=W*(.05+r()*.9);c.beginPath();c.moveTo(x,H*.45);c.lineTo(x+(r()-.5)*u*.03,H*(.12+r()*.15));c.stroke()}
+ c.fillStyle='#7d8ea4';c.fillRect(0,H*.42,W,H*.05);
+ blob(c,W*.4,H*.3,u*.055,u*.055,'#f0743a');
+ for(let i=0;i<9;i++)blob(c,W*.4+(r()-.5)*u*.05,H*(.5+i*.05),u*(.055-i*.004),H*.009,'#ee8a4a');
+ const boat=(x,y,s)=>{c.fillStyle='#34405a';c.beginPath();c.ellipse(x,y,u*.07*s,u*.02*s,0,0,Math.PI);c.fill();c.fillRect(x-u*.012*s,y-u*.045*s,u*.024*s,u*.045*s)};
+ boat(W*.3,H*.68,1.1);boat(W*.55,H*.8,.8);boat(W*.14,H*.56,.6)}},
+sea:{len:.045,wid:.016,jit:30,base(c,W,H,r,u){
+ c.fillStyle='#d3e3f0';c.fillRect(0,0,W,H);
+ c.fillStyle=grad(c,0,H*.12,0,H*.62,['#5c86cf','#5fa7d6','#86d6c8']);c.beginPath();c.moveTo(0,H*.12);c.lineTo(W*.75,H*.12);c.bezierCurveTo(W*.7,H*.35,W*.6,H*.5,W*.45,H*.58);c.lineTo(0,H*.62);c.closePath();c.fill();
+ c.fillStyle=grad(c,0,H*.5,0,H,['#f6d6c4','#f1c4b4']);c.beginPath();c.moveTo(0,H*.62);c.lineTo(W*.45,H*.58);c.bezierCurveTo(W*.65,H*.62,W*.75,H*.8,W*.8,H);c.lineTo(0,H);c.fill();
+ c.fillStyle='#ec9f6e';c.beginPath();c.moveTo(W*.75,H*.12);c.bezierCurveTo(W*.68,H*.35,W*.6,H*.5,W*.6,H*.62);c.bezierCurveTo(W*.75,H*.75,W*.8,H,W,H);c.lineTo(W,H*.08);c.fill();
+ for(let i=0;i<30;i++)blob(c,W*(.72+r()*.3),H*(.05+r()*.6),u*(.03+r()*.05),u*(.02+r()*.04),['#5f9a5e','#8bbf6a','#f2b27a','#b9a3d8'][i%4]);
+ for(let i=0;i<60;i++){const sd=i%3,x=sd===0?r()*W*.16:sd===1?W*(.84+r()*.16):r()*W,y=sd===2?H*(.9+r()*.1):r()*H;blob(c,x,y,u*(.02+r()*.05),u*(.05+r()*.08),['#b9a3d8','#5e9a6a','#9fc77a','#e9c0d8','#ef7a4a'][i%5],r()*3)}
+ for(let i=0;i<9;i++)blob(c,W*(.18+r()*.38),H*(.38+r()*.3),u*.007,u*.012,'#d9785a')}},
+garden:{len:.045,wid:.014,ang:(x,y,r)=>-.7+(r()-.5)*.6,base(c,W,H,r,u){
+ c.fillStyle=grad(c,0,0,0,H*.5,['#bcd3ea','#e6eef4']);c.fillRect(0,0,W,H);
+ for(let i=0;i<10;i++)blob(c,r()*W,H*(.05+r()*.3),u*(.08+r()*.1),u*.04,'#f6f7f9');
+ c.fillStyle=grad(c,0,H*.45,0,H,['#b8c97a','#8fb36a','#6f9a58']);c.fillRect(0,H*.48,W,H*.52);
+ for(let i=0;i<130;i++)blob(c,r()*W,H*(.5+r()*.5),u*.013,u*.009,['#efb3c4','#f8f2f4','#c3b5e2','#f3d36a'][i%4]);
+ const x=W*.56,y=H*.36;
+ c.fillStyle='#eef0f6';c.beginPath();c.moveTo(x-u*.03,y);c.lineTo(x+u*.03,y);c.lineTo(x+u*.11,y+u*.44);c.lineTo(x-u*.09,y+u*.44);c.fill();
+ c.fillStyle='#b5c3dc';c.beginPath();c.moveTo(x+u*.01,y+u*.05);c.lineTo(x+u*.11,y+u*.44);c.lineTo(x+u*.03,y+u*.44);c.fill();
+ blob(c,x,y-u*.04,u*.025,u*.03,'#e8c9ae');
+ c.fillStyle='#7f9f78';c.beginPath();c.ellipse(x-u*.07,y-u*.1,u*.15,u*.07,-.35,Math.PI,0);c.fill();
+ c.strokeStyle='#4a5a40';c.lineWidth=u*.007;c.beginPath();c.moveTo(x-u*.07,y-u*.1);c.lineTo(x-u*.01,y+u*.07);c.stroke()}},
+vanitas:{len:.022,wid:.009,jit:14,base(c,W,H,r,u){
+ c.fillStyle=grad(c,0,0,W,H,['#3d3428','#2a241c','#1f1a14']);c.fillRect(0,0,W,H);
+ const g=c.createRadialGradient(W*.3,H*.3,0,W*.3,H*.3,W*.6);g.addColorStop(0,'rgba(150,122,78,.55)');g.addColorStop(1,'rgba(0,0,0,0)');c.fillStyle=g;c.fillRect(0,0,W,H);
+ c.fillStyle='#4e3522';c.fillRect(0,H*.7,W,H*.3);c.fillStyle='#6a4a2e';c.fillRect(0,H*.7,W,H*.035);
+ c.fillStyle='#4f6656';c.beginPath();c.moveTo(W*.52,H*.7);c.lineTo(W,H*.7);c.lineTo(W,H);c.lineTo(W*.72,H);c.closePath();c.fill();
+ const cx=W*.18;c.fillStyle='#b89a5a';c.fillRect(cx-u*.07,H*.66,u*.14,H*.045);c.fillRect(cx-u*.025,H*.62,u*.05,H*.05);
+ c.fillStyle='#ece0c2';c.fillRect(cx-u*.022,H*.3,u*.044,H*.33);c.fillStyle='#2a2119';c.fillRect(cx-u*.003,H*.27,u*.006,H*.035);
+ c.strokeStyle='rgba(205,200,190,.75)';c.lineWidth=u*.01;c.beginPath();c.moveTo(cx,H*.27);c.bezierCurveTo(cx+u*.05,H*.21,cx-u*.05,H*.15,cx+u*.02,H*.06);c.stroke();
+ const sx=W*.44,sy=H*.53,R=u*.12;
+ blob(c,sx+R*.15,sy+R*.78,R*.62,R*.36,'#c6b796');blob(c,sx,sy,R,R*.9,'#ddd0b1');blob(c,sx-R*.3,sy-R*.35,R*.4,R*.25,'#ece2c8');
+ blob(c,sx-R*.38,sy+R*.15,R*.22,R*.2,'#2a2119');blob(c,sx+R*.32,sy+R*.15,R*.22,R*.2,'#2a2119');
+ c.fillStyle='#2a2119';c.beginPath();c.moveTo(sx-R*.02,sy+R*.35);c.lineTo(sx+R*.1,sy+R*.58);c.lineTo(sx-R*.14,sy+R*.58);c.fill();
+ c.strokeStyle='#5b4a36';c.lineWidth=u*.006;c.beginPath();c.moveTo(sx-R*.25,sy+R*.82);c.lineTo(sx+R*.55,sy+R*.82);c.stroke();
+ const hx=W*.78,hy=H*.48,hh=u*.18,hw=u*.08;
+ c.fillStyle='rgba(215,225,232,.5)';c.beginPath();c.moveTo(hx-hw,hy-hh);c.lineTo(hx+hw,hy-hh);c.lineTo(hx+u*.01,hy);c.lineTo(hx+hw,hy+hh);c.lineTo(hx-hw,hy+hh);c.lineTo(hx-u*.01,hy);c.closePath();c.fill();
+ c.fillStyle='#d8b878';c.beginPath();c.moveTo(hx-hw*.95,hy+hh);c.lineTo(hx+hw*.95,hy+hh);c.lineTo(hx,hy+hh*.45);c.fill();c.beginPath();c.moveTo(hx-hw*.45,hy-hh*.4);c.lineTo(hx+hw*.45,hy-hh*.4);c.lineTo(hx,hy-hh*.04);c.fill();c.fillRect(hx-u*.002,hy,u*.004,hh*.55);
+ c.fillStyle='#5a3a20';c.fillRect(hx-hw*1.25,hy-hh-u*.025,hw*2.5,u*.025);c.fillRect(hx-hw*1.25,hy+hh,hw*2.5,u*.025);c.fillRect(hx-hw*1.15,hy-hh,u*.014,hh*2);c.fillRect(hx+hw*1.15-u*.014,hy-hh,u*.014,hh*2);
+ blob(c,W*.6,H*.69,u*.05,u*.012,'#c8b48a');c.fillStyle='rgba(225,230,235,.35)';c.fillRect(W*.57,H*.5,u*.06,H*.19)},
+ over(c,W,H,r,u){const x=W*.62,y=H*.33,R=u*.075;c.fillStyle='rgba(205,225,240,.18)';c.beginPath();c.arc(x,y,R,0,6.3);c.fill();c.lineWidth=u*.006;c.strokeStyle='rgba(225,235,245,.8)';c.stroke();c.strokeStyle='rgba(230,170,210,.55)';c.beginPath();c.arc(x,y,R*.92,2.2,3.6);c.stroke();blob(c,x-R*.35,y-R*.4,R*.18,R*.1,'rgba(255,255,255,.9)',-.6)}},
+arnolfini:{len:.024,wid:.01,jit:16,base(c,W,H,r,u){
+ c.fillStyle=grad(c,0,0,0,H,['#6e5230','#9a774a','#86643a']);c.fillRect(0,0,W,H);
+ c.fillStyle='#5a3c22';c.fillRect(0,H*.8,W,H*.2);c.strokeStyle='#4a301a';c.lineWidth=u*.006;for(let i=1;i<6;i++){c.beginPath();c.moveTo(0,H*(.8+i*.04));c.lineTo(W,H*(.8+i*.04));c.stroke()}
+ c.fillStyle=grad(c,0,H*.08,0,H*.56,['#f2ecd6','#d6d0b0']);c.fillRect(0,H*.08,W*.15,H*.48);
+ c.strokeStyle='#3e2a18';c.lineWidth=u*.014;c.strokeRect(0,H*.08,W*.15,H*.48);c.beginPath();c.moveTo(W*.075,H*.08);c.lineTo(W*.075,H*.56);c.moveTo(0,H*.32);c.lineTo(W*.15,H*.32);c.stroke();
+ c.fillStyle='#3e2a18';c.fillRect(0,H*.56,W*.2,H*.03);
+ [[.05,.545],[.1,.55],[.15,.552]].forEach(([a,b])=>{blob(c,W*a,H*b,u*.024,u*.022,'#e8872a');blob(c,W*a-u*.007,H*b-u*.007,u*.008,u*.006,'#f6b45a')});
+ c.fillStyle='#8a2222';c.fillRect(W*.83,H*.18,W*.17,H*.64);c.fillStyle='#a83232';c.fillRect(W*.83,H*.18,W*.045,H*.64);
+ const mx=W*.5,my=H*.4,mr=u*.065;blob(c,mx,my,mr*1.3,mr*1.3,'#3a2a18');const mg=c.createRadialGradient(mx-mr*.3,my-mr*.3,0,mx,my,mr);mg.addColorStop(0,'#dde2e2');mg.addColorStop(1,'#73807f');c.fillStyle=mg;c.beginPath();c.arc(mx,my,mr,0,6.3);c.fill();
+ blob(c,mx-mr*.25,my+mr*.2,mr*.1,mr*.25,'#4a3a30');blob(c,mx+mr*.2,my+mr*.2,mr*.12,mr*.25,'#3b5a38');
+ c.strokeStyle='#c99a3a';c.lineWidth=u*.012;c.beginPath();c.moveTo(W*.5,0);c.lineTo(W*.5,H*.14);c.stroke();
+ for(const s of[-1,1]){c.beginPath();c.moveTo(W*.5,H*.13);c.quadraticCurveTo(W*.5+s*u*.08,H*.15,W*.5+s*u*.09,H*.08);c.stroke()}
+ blob(c,W*.5,H*.14,u*.02,u*.02,'#c99a3a');c.fillStyle='#efe4c6';c.fillRect(W*.5+u*.08,H*.035,u*.018,H*.045);blob(c,W*.5+u*.089,H*.02,u*.009,u*.016,'#ffd25a');
+ const m=W*.33;c.fillStyle='#2a1d18';c.beginPath();c.moveTo(m-u*.05,H*.3);c.lineTo(m+u*.05,H*.3);c.lineTo(m+u*.1,H*.82);c.lineTo(m-u*.1,H*.82);c.fill();
+ blob(c,m,H*.27,u*.028,u*.035,'#e3c9a8');blob(c,m,H*.215,u*.085,u*.018,'#1a1210');c.fillStyle='#1a1210';c.fillRect(m-u*.045,H*.1,u*.09,H*.115);
+ c.strokeStyle='#2a1d18';c.lineWidth=u*.03;c.beginPath();c.moveTo(m+u*.04,H*.4);c.lineTo(W*.39,H*.36);c.stroke();blob(c,W*.395,H*.35,u*.016,u*.02,'#e3c9a8');
+ const w=W*.66;c.fillStyle='#3f6b3a';c.beginPath();c.moveTo(w-u*.05,H*.3);c.lineTo(w+u*.05,H*.3);c.bezierCurveTo(w+u*.12,H*.5,W*.82,H*.7,W*.82,H*.84);c.lineTo(W*.56,H*.84);c.bezierCurveTo(W*.58,H*.6,w-u*.1,H*.45,w-u*.05,H*.3);c.fill();
+ c.strokeStyle='#5a8a4a';c.lineWidth=u*.012;for(let i=0;i<4;i++){c.beginPath();c.moveTo(w+u*(i*.02-.02),H*.42);c.quadraticCurveTo(w+u*(i*.04-.03),H*.65,W*(.6+i*.055),H*.83);c.stroke()}
+ blob(c,w,H*.27,u*.026,u*.033,'#e7cfb2');blob(c,w,H*.235,u*.05,u*.03,'#f2efe6');blob(c,w-u*.04,H*.42,u*.025,u*.05,'#2f4f8a');
+ const dx=W*.47,dy=H*.88;blob(c,dx,dy,u*.055,u*.03,'#8a6238');blob(c,dx-u*.05,dy-u*.025,u*.03,u*.027,'#9a7044');blob(c,dx-u*.065,dy-u*.01,u*.012,u*.025,'#5a3c22',.3);c.fillStyle='#8a6238';c.fillRect(dx-u*.04,dy,u*.01,u*.04);c.fillRect(dx+u*.035,dy,u*.01,u*.04);
+ blob(c,W*.11,H*.9,u*.04,u*.016,'#3a2614',.2);blob(c,W*.16,H*.92,u*.04,u*.016,'#3a2614',-.1)}},
+stars:{len:.05,wid:.016,jit:24,ang(x,y,r){if(x<.27&&y>.1&&x>.07)return -1.57+(r()-.5)*.5;if(y>.66)return(r()-.5)*.6;for(const[a,b]of[[.38,.3],[.62,.22]]){const dx=x-a,dy=(y-b)*.75;if(Math.hypot(dx,dy)<.15)return Math.atan2(dy,dx)+1.57}return Math.sin(x*9)*.5+(r()-.5)*.3},base(c,W,H,r,u){
+ c.fillStyle=grad(c,0,0,0,H*.7,['#1f3a7c','#2f58a3','#4a73b8']);c.fillRect(0,0,W,H);
+ c.strokeStyle='#93b2e2';c.lineWidth=u*.03;c.globalAlpha=.55;for(const[a,b,R]of[[.38,.3,.1],[.62,.22,.07]]){c.beginPath();c.arc(W*a,H*b,u*R,0,5.5);c.stroke();c.beginPath();c.arc(W*a,H*b,u*R*.5,1,6);c.stroke()}
+ c.beginPath();c.moveTo(0,H*.44);c.bezierCurveTo(W*.3,H*.3,W*.6,H*.5,W,H*.38);c.stroke();c.globalAlpha=1;
+ for(const[a,b]of[[.12,.06],[.3,.12],[.5,.08],[.7,.34],[.93,.42],[.46,.5],[.8,.52],[.24,.24]]){blob(c,W*a,H*b,u*.036,u*.036,'#f0d966');blob(c,W*a,H*b,u*.015,u*.015,'#fff6c0')}
+ blob(c,W*.86,H*.14,u*.07,u*.07,'#f2cf4a');blob(c,W*.86,H*.14,u*.042,u*.042,'#f8e7a0');blob(c,W*.895,H*.12,u*.035,u*.035,'#e09a30');
+ c.fillStyle='#24366e';c.beginPath();c.moveTo(0,H*.68);c.bezierCurveTo(W*.3,H*.58,W*.6,H*.66,W,H*.56);c.lineTo(W,H);c.lineTo(0,H);c.fill();
+ c.fillStyle='#2e4a5a';c.fillRect(0,H*.8,W,H*.2);
+ for(let i=0;i<24;i++){const x=W*(.3+r()*.65),y=H*(.72+r()*.12);c.fillStyle='#38507a';c.fillRect(x,y,u*.04,u*.03);blob(c,x+u*.02,y+u*.015,u*.006,u*.006,'#f2d65a')}
+ c.fillStyle='#16203f';c.beginPath();c.moveTo(W*.58,H*.47);c.lineTo(W*.6,H*.73);c.lineTo(W*.56,H*.73);c.fill();
+ c.fillStyle='#1d2a1a';c.beginPath();c.moveTo(W*.08,H);c.bezierCurveTo(W*.06,H*.6,W*.14,H*.3,W*.17,H*.04);c.bezierCurveTo(W*.2,H*.3,W*.28,H*.6,W*.26,H);c.fill();
+ c.strokeStyle='#3d5230';c.lineWidth=u*.012;for(let i=0;i<10;i++){const y=H*(.15+i*.08);c.beginPath();c.moveTo(W*.17,y);c.quadraticCurveTo(W*(.13+r()*.08),y+H*.05,W*.17,y+H*.1);c.stroke()}}},
+annunciation:{len:.026,wid:.011,jit:16,base(c,W,H,r,u){
+ c.fillStyle=grad(c,0,0,0,H*.45,['#3f62a8','#8fb0d8']);c.fillRect(0,0,W,H);
+ c.fillStyle='#5f7f4f';c.fillRect(W*.28,H*.18,W*.44,H*.44);
+ for(let i=0;i<14;i++)blob(c,W*(.3+r()*.4),H*(.18+r()*.1),u*(.04+r()*.04),u*(.05+r()*.05),['#3e5a38','#4c6c40'][i%2]);
+ for(let i=0;i<90;i++)blob(c,W*(.29+r()*.42),H*(.3+r()*.3),u*.008,u*.008,['#f3efe2','#e9b3c0','#f2d36a','#c6b6e6'][i%4]);
+ blob(c,W*.5,H*.08,u*.11,u*.045,'#24407e');blob(c,W*.5,H*.12,u*.02,u*.03,'#f0dcc4');
+ c.fillStyle='#e6c2a6';c.fillRect(0,0,W*.28,H*.68);c.fillStyle='#dcae96';c.fillRect(W*.72,0,W*.28,H*.68);
+ c.fillStyle='#c99a82';c.fillRect(W*.25,0,W*.03,H*.68);c.fillRect(W*.72,0,W*.03,H*.68);
+ c.fillStyle=grad(c,0,H*.68,0,H,['#efe3d2','#d9c6ae']);c.fillRect(0,H*.68,W,H*.32);
+ c.fillStyle='#cfae95';c.fillRect(W*.28,H*.6,W*.44,H*.08);c.fillStyle='#e0c3aa';c.fillRect(W*.28,H*.6,W*.44,H*.015);
+ c.fillStyle='#9fb2c4';c.beginPath();c.moveTo(W*.475,H*.6);c.lineTo(W*.525,H*.6);c.lineTo(W*.535,H*.52);c.lineTo(W*.465,H*.52);c.fill();
+ c.strokeStyle='#5f7f3f';c.lineWidth=u*.006;c.lineWidth=u*.008;for(const d of[-.045,0,.045]){c.beginPath();c.moveTo(W*.5,H*.52);c.lineTo(W*.5+u*d,H*.38);c.stroke();blob(c,W*.5+u*d,H*.37,u*.024,u*.032,'#fffdf4');blob(c,W*.5+u*d,H*.36,u*.007,u*.01,'#e8c24a')}
+ const wx=W*.2,wy=H*.36;for(let i=0;i<7;i++){const a=-2.4+i*.18;blob(c,wx+Math.cos(a)*u*.17,wy+Math.sin(a)*u*.15,u*.07,u*.022,['#2f6f6a','#3f8a5a','#c9a23a'][i%3],a)}
+ for(let i=0;i<8;i++){const a=-2.5+i*.16;blob(c,wx+Math.cos(a)*u*.22,wy+Math.sin(a)*u*.2,u*.015,u*.015,'#2a4fa0');blob(c,wx+Math.cos(a)*u*.22,wy+Math.sin(a)*u*.2,u*.007,u*.007,'#e7c34a')}
+ c.fillStyle='#f1ead8';c.beginPath();c.moveTo(wx-u*.04,wy);c.lineTo(wx+u*.05,wy);c.lineTo(wx+u*.11,H*.8);c.lineTo(wx-u*.08,H*.8);c.fill();
+ blob(c,wx+u*.01,wy-u*.04,u*.045,u*.045,'#e3bf55');blob(c,wx+u*.01,wy-u*.04,u*.028,u*.032,'#ecd0b4');
+ const mx=W*.8,my=H*.4;c.fillStyle='#e7a2a6';c.beginPath();c.moveTo(mx-u*.04,my);c.lineTo(mx+u*.04,my);c.lineTo(mx+u*.1,H*.82);c.lineTo(mx-u*.08,H*.82);c.fill();
+ c.fillStyle='#34528f';c.beginPath();c.moveTo(mx+u*.01,my+u*.02);c.lineTo(mx+u*.12,H*.82);c.lineTo(mx+u*.02,H*.82);c.fill();
+ blob(c,mx,my-u*.04,u*.045,u*.045,'#e3bf55');blob(c,mx,my-u*.04,u*.028,u*.032,'#ecd0b4');
+ c.fillStyle='#ffffff';c.beginPath();c.ellipse(W*.62,H*.29,u*.04,u*.018,.3,0,6.3);c.fill();c.beginPath();c.moveTo(W*.6,H*.29);c.lineTo(W*.585,H*.22);c.lineTo(W*.64,H*.285);c.fill();c.beginPath();c.moveTo(W*.62,H*.29);c.lineTo(W*.65,H*.23);c.lineTo(W*.645,H*.3);c.fill();
+ c.strokeStyle='rgba(240,215,120,.6)';c.lineWidth=u*.004;c.beginPath();c.moveTo(W*.5,H*.13);c.lineTo(W*.78,H*.5);c.stroke()}}
+};
+function paint(cv){
+ const W=cv.clientWidth,H=cv.clientHeight;if(W<4||H<4)return;
+ const S=SC[cv.dataset.scene];if(!S)return;
+ const d=Math.min(window.devicePixelRatio||1,2);cv.width=Math.round(W*d);cv.height=Math.round(H*d);cv._w=W;
+ const c=cv.getContext('2d');c.setTransform(d,0,0,d,0,0);
+ const r=rng(+(cv.dataset.seed||7)*7919),u=Math.min(W,H);
+ S.base(c,W,H,r,u);
+ const img=c.getImageData(0,0,cv.width,cv.height).data;
+ const L=u*S.len,w=Math.max(1.2,u*S.wid),n=Math.min(24000,(W*H)/(L*w)*1.25|0),J=S.jit??26;
+ c.lineCap='round';c.lineWidth=w;
+ for(let i=0;i<n;i++){
+  const x=r()*W,y=r()*H,p=((Math.min(cv.height-1,y*d|0))*cv.width+(x*d|0))*4,j=(r()-.5)*J,t=(r()-.5)*J*.4;
+  c.strokeStyle=`rgb(${img[p]+j+t|0},${img[p+1]+j|0},${img[p+2]+j-t|0})`;
+  const a=S.ang?S.ang(x/W,y/H,r):r()*6.283,dx=Math.cos(a)*L/2,dy=Math.sin(a)*L/2;
+  c.beginPath();c.moveTo(x-dx,y-dy);c.lineTo(x+dx,y+dy);c.stroke();
+ }
+ if(S.over)S.over(c,W,H,r,u);
+}
+const ro=new ResizeObserver(es=>{for(const e of es){const cv=e.target;if(Math.abs((cv._w||0)-cv.clientWidth)>3)paint(cv)}});
+function paintAll(root){root.querySelectorAll('canvas.pt').forEach(cv=>{ro.observe(cv);if(!cv._w)paint(cv)})}
+const art=(scene,seed=7)=>`<canvas class="pt" data-scene="${scene}" data-seed="${seed}" aria-hidden="true"></canvas>`;
+
+
+/* ---------- sources: official museum and institution pages only ---------- */
+const SRC={
+ tateImp:['Tate · Impressionism','https://www.tate.org.uk/art/art-terms/i/impressionism'],
+ tateFauve:['Tate · Fauvism','https://www.tate.org.uk/art/art-terms/f/fauvism'],
+ tateVanitas:['Tate · Vanitas','https://www.tate.org.uk/art/art-terms/v/vanitas'],
+ tatePost:['Tate · Post-impressionism','https://www.tate.org.uk/art/art-terms/p/post-impressionism'],
+ tateSalon:['Tate · Salon','https://www.tate.org.uk/art/art-terms/salon'],
+ metImp:['The Met · Impressionism: Art and Modernity','https://www.metmuseum.org/essays/impressionism-art-and-modernity'],
+ metMonet:['The Met · Claude Monet','https://www.metmuseum.org/essays/claude-monet-1840-1926'],
+ metDeGheyn:['The Met · De Gheyn, Vanitas Still Life','https://www.metmuseum.org/art/collection/search/436485'],
+ metFlexner:['The Met · Roland Flexner on De Gheyn','https://www.metmuseum.org/perspectives/the-artist-project-roland-flexner'],
+ metMemling:['The Met · Memling, The Annunciation','https://www.metmuseum.org/toah/works-of-art/1975.1.113'],
+ metManetDegas:['The Met · Manet/Degas','https://www.metmuseum.org/exhibitions/manet-degas/visiting-guide'],
+ metManetPrint:['The Met · Manet, Berthe Morisot (In Black)','https://customprints.metmuseum.org/detail/511157/manet-berthe-morisot-in-black-1872%E2%80%9374-published-1884'],
+ metVG:['The Met · Van Gogh, Cypresses','https://customprints.metmuseum.org/detail/488800/van-gogh-cypresses'],
+ marmottanMonet:['Musée Marmottan Monet · Claude Monet','https://www.marmottan.fr/en/collections/claude-monet/'],
+ marmottanHome:['Musée Marmottan Monet','https://www.marmottan.fr/en/'],
+ marmottanSun:['Musée Marmottan Monet · Face au soleil (press kit)','https://www.marmottan.fr/wp-content/uploads/2021/12/DP-faceausoleil-BD-bis.pdf'],
+ marmottanRouen:['Musée Marmottan Monet · Rouen Cathedral','https://www.marmottan.fr/en/notice/5174/'],
+ orsay1874:['Musée d’Orsay · Paris 1874','https://www.musee-orsay.fr/en/program/whats-on/exhibitions/paris-1874-inventing-impressionism'],
+ orsayParcours:['Musée d’Orsay · The Impressionist exhibitions','https://www.musee-orsay.fr/en/node/86'],
+ orsayCradle:['Musée d’Orsay · Morisot, The Cradle','https://www.musee-orsay.fr/en/artworks/le-berceau-1132'],
+ orsayMorisot:['Musée d’Orsay · Berthe Morisot','https://www.musee-orsay.fr/en/program/whats-on/exhibitions/presentation/berthe-morisot-1841-1895'],
+ nga1874:['National Gallery of Art · 1874: The Birth of Impressionism','https://www.nga.gov/stories/articles/1874-birth-impressionism'],
+ ngaParasol:['National Gallery of Art · Woman with a Parasol','https://www.nga.gov/artworks/61379-woman-parasol-madame-monet-and-her-son'],
+ ngaTour:['National Gallery of Art · French Collection tour','https://www.nga.gov/calendar/guided-tours/daily-tours/french-collection.html'],
+ fondPond:['Fondation Claude Monet · Water lily pond','https://fondation-monet.com/en/decouvrir/water-lily-pond/'],
+ fondPrints:['Fondation Claude Monet · Japanese prints','https://fondation-monet.com/en/decouvrir/les-estampes-japonaises/'],
+ orangerie:['Musée de l’Orangerie · The Water Lilies cycle','https://www.musee-orangerie.fr/en/node/33'],
+ mhClaesz:['Mauritshuis · Claesz, Vanitas Still Life','https://www.mauritshuis.nl/en/our-collection/artworks/943-vanitas-still-life'],
+ mhStill:['Mauritshuis · Still lifes','https://www.mauritshuis.nl/en/our-collection/our-genres/still-lifes'],
+ mhPeeters:['Mauritshuis · Peeters, Still Life with Cheeses','https://www.mauritshuis.nl/en/our-collection/artworks/1203-still-life-with-cheeses-almonds-and-pretzels'],
+ mhSlow:['Mauritshuis · Slow Food','https://www.mauritshuis.nl/en/what-s-on/exhibitions/exhibitions-from-the-past/slow-food'],
+ pradoPeeters:['Museo del Prado · The Art of Clara Peeters','https://www.museodelprado.es/en/whats-on/exhibition/the-art-of-clara-peeters/e4628dea-9ffd-4632-85c9-449367e86959'],
+ pradoWork:['Museo del Prado · Peeters, Still Life with Flowers','https://www.museodelprado.es/en/the-collection/art-work/still-life-with-flowers-a-silver-gilt-goblet/97a18fea-112a-417a-9a8a-6665a44cc331'],
+ ngSteen:['National Gallery · Steenwyck, Vanities of Human Life','https://www.nationalgallery.org.uk/paintings/harmen-steenwyck-still-life-an-allegory-of-the-vanities-of-human-life'],
+ ngTreck:['National Gallery · Treck, Vanitas Still Life','https://www.nationalgallery.org.uk/paintings/jan-jansz-treck-vanitas-still-life'],
+ ngArn:['National Gallery · The Arnolfini Portrait','https://www.nationalgallery.org.uk/paintings/jan-van-eyck-the-arnolfini-portrait'],
+ ngVanEyck:['National Gallery · Jan van Eyck','https://www.nationalgallery.org.uk/artists/jan-van-eyck'],
+ ngVanEyckExh:['National Gallery · Van Eyck: The Portraits','https://www.nationalgallery.org.uk/exhibitions/van-eyck-the-portraits'],
+ ngLippi:['National Gallery · Lippi, The Annunciation','https://www.nationalgallery.org.uk/paintings/fra-filippo-lippi-the-annunciation'],
+ ngGiannicola:['National Gallery · Giannicola di Paolo, The Annunciation','https://www.nationalgallery.org.uk/paintings/probably-by-giannicola-di-paolo-the-annunciation'],
+ ngCrivelli:['National Gallery · Crivelli, The Annunciation','https://www.nationalgallery.org.uk/paintings/carlo-crivelli-the-annunciation-with-saint-emidius'],
+ ngDuccio:['National Gallery · Duccio, The Annunciation','https://www.nationalgallery.org.uk/paintings/duccio-the-annunciation'],
+ smkGreen:['SMK · Portrait of Madame Matisse. The Green Line','https://www.smk.dk/en/highlight/portrait-of-madame-matisse-the-green-line-1905/'],
+ smkColl:['SMK · The collection','https://www.smk.dk/en/article/the-collection/'],
+ smkCollioure:['SMK · Landscape near Collioure','https://open.smk.dk/en/artwork/image/KMSr79'],
+ momaSN:['MoMA · The Starry Night','https://www.moma.org/collection/works/79802'],
+ momaAudio:['MoMA · The Starry Night audio description','https://www.moma.org/audio/playlist/3/4289'],
+ momaPilgrim:['MoMA · A Van Gogh Pilgrimage','https://www.moma.org/explore/inside_out/2015/07/29/a-van-gogh-pilgrimage-on-the-125th-anniversary-of-his-death/'],
+ momaThomson:['MoMA · Richard Thomson, The Starry Night','https://www.moma.org/momaorg/shared/pdfs/docs/learn/courses/Thomson_Van_Gogh_The_Starry_Night.pdf'],
+ momaStore:['MoMA Design Store · The Starry Night','https://store.moma.org/products/vincent-van-gogh-starry-night-jigsaw-puzzle-1-000-pieces'],
+ momaVirtual:['MoMA · Virtual Views: Starry Night','https://www.moma.org/calendar/exhibitions/5270'],
+ momaCut:['MoMA · Matisse’s Cut-Outs','https://www.moma.org/calendar/galleries/5772'],
+ momaOceania:['MoMA · Matisse, Memory of Oceania','https://www.moma.org/collection/works/79187'],
+ vgmSun:['Van Gogh Museum · Sunflowers','https://www.vangoghmuseum.nl/en/collection/s0031v1962'],
+ vgmSouth:['Van Gogh Museum · In the South of France','https://www.vangoghmuseum.nl/en/art-and-stories/vincents-life-1853-1890/south-of-france'],
+ vgmCypress:['Van Gogh Museum · Cypresses and Two Women','https://www.vangoghmuseum.nl/en/collection/s0147V1962']
+};
+
+/* ---------- concepts: each has up to three tiers, each deeper than the last ---------- */
+const mc=(q,o,why)=>({t:'mc',q,o,why}),tf=(q,a,why)=>({t:'tf',q,a,why}),tap=(q,scene,a,why)=>({t:'tap',q,scene,a,why}),mt=(q,pairs,why)=>({t:'match',q,pairs,why});
+const C={
+/* Impressionism: light */
+'imp-name':{n:'How Impressionism got its name',src:['tateImp','metImp','marmottanSun'],q:[
+ mc('Which painting gave Impressionism its name?',['Impression, Sunrise','Water Lilies','Rouen Cathedral','Woman with a Parasol'],'Critics mocked Monet’s Impression, Sunrise at the 1874 exhibition, and their insult became the name of the movement.'),
+ mc('What did the critic Louis Leroy object to in Impression, Sunrise?',['It looked like a sketch, not a finished painting','It was too dark','It showed a religious scene','It was copied from a photograph'],'Leroy called it a mere “impression”. Its short, broken strokes and unblended colour barely describe forms.'),
+ mc('Where was Monet when he painted Impression, Sunrise in November 1872?',['At a hotel window in Le Havre','On a boat in Venice','In his studio in Paris','In his garden at Giverny'],'He painted the harbour from a hotel window in Le Havre. The picture was exhibited two years later under that title.')]},
+'first-exh':{n:'The 1874 exhibition',src:['orsay1874','nga1874','orsayParcours'],q:[
+ tf('The first Impressionist exhibition opened in Paris in 1874, outside the official Salon.',true,'On 15 April 1874 the artists held their own show, outside official channels, to escape the rules of the Salon.'),
+ mc('Whose studio hosted the 1874 exhibition?',['The photographer Nadar’s','Édouard Manet’s','A room in the Louvre','The Café Guerbois'],'Nadar offered his studio at 35 boulevard des Capucines.'),
+ mc('How many group exhibitions did the Impressionists organise between 1874 and 1886?',['Eight','Three','Twelve','One'],'Eight independent exhibitions, an alternative to the Beaux-Arts system and the Salon jury.')]},
+'plein-air':{n:'Painting en plein air',src:['tateImp'],q:[
+ tf('Impressionists painted finished pictures outdoors, in front of their subject.',true,'Working “on the spot” let them capture the momentary effects of sunlight.'),
+ mt('Match each Impressionist habit to its purpose',[['Painting outdoors','Working in front of the subject'],['Separate dabs of paint','The fleeting quality of light'],['Working fast','Momentary effects of sunlight'],['Everyday subjects','Landscapes and modern life']],'Tate describes Impressionism as painting everyday scenes on the spot, with brushwork broken into separate dabs.'),
+ mc('Which British painter pioneered painting on the spot around 1813–17, long before Impressionism?',['John Constable','J.M.W. Turner','Thomas Gainsborough','William Blake'],'Tate names Constable as a precursor who painted on the spot decades before Monet.')]},
+'col-shadow':{n:'Shadows made of colour',src:['metImp','metMonet'],q:[
+ mc('Instead of neutral greys and black, how did Impressionists often paint shadows?',['In colour','In pure black','In gold leaf','They left them blank'],'Rather than neutral white, greys and blacks, they often rendered shadows and highlights in colour.'),
+ tap('Impression, Sunrise shows pure, unblended colour. Tap the orange sun.','sunrise','sun','Its short broken strokes, pure colour and emphasis on light became the techniques many Impressionists adopted.'),
+ mc('Beyond coloured shadows, how did Monet make his canvases brighter than traditional landscapes?',['He primed them in light colours instead of dark grounds','He varnished them heavily','He mixed powdered glass into the paint','He painted on metal sheets'],'Light-coloured primers, unmediated colour and a range of tones in the shadows gave his work its brightness.')]},
+'giverny':{n:'Monet’s water garden',src:['fondPond','fondPrints','orangerie'],q:[
+ mc('Where did Monet create the water-lily pond he painted for decades?',['Giverny','Argenteuil','Le Havre','Rouen'],'Giverny was his home and sanctuary from 1883 to 1926.'),
+ mc('How did Monet create his pond in 1893?',['He diverted a small branch of the River Epte','He dug a deep well','He flooded an old quarry','He bought an existing lake'],'He acquired land below his garden and diverted the Ru, a small branch of the Epte.'),
+ mc('Monet’s water garden borrows from Japanese gardens. Whose prints did he collect?',['Utamaro, Hokusai and Hiroshige','Rembrandt and Vermeer','Turner and Constable','Goya and Velázquez'],'His collection includes 46 prints by Utamaro, 23 by Hokusai and 48 by Hiroshige.')]},
+'series':{n:'One subject, many hours',src:['metMonet','marmottanRouen','orangerie'],q:[
+ mc('In his series paintings, what was Monet recording?',['How one motif changed with the time of day','Every architectural detail','The history of each place','Only his private moods'],'In each series he painted the same site again and again, recording how it changed with the time of day.'),
+ mc('Where did Monet work while painting Rouen Cathedral in 1892?',['At the windows of apartments facing it','Inside the cathedral','From a hot-air balloon','From photographs in Paris'],'He stayed in two apartments giving onto the cathedral and painted from the window, February to April in two successive years.'),
+ mc('About how many paintings make up the Water Lilies cycle?',['Almost 300','About 30','About 3,000','Twelve'],'Almost 300 paintings, over 40 of them large, made from the late 1890s until his death in 1926.')]},
+/* Vanitas */
+'vanitas-word':{n:'What vanitas means',src:['tateVanitas','metDeGheyn'],q:[
+ mc('What do vanitas still lifes remind the viewer of?',['Mortality and the worthlessness of worldly goods','Victories in war','The beauty of nature alone','The power of kings'],'Their symbolic objects recall that life is short and fragile and that worldly pleasures do not last.'),
+ mc('The term vanitas comes from which book?',['Ecclesiastes, in the Bible','Genesis, in the Bible','Homer’s Odyssey','Ovid’s Metamorphoses'],'Its opening lines: “Vanity of vanities, saith the Preacher… all is vanity.”'),
+ mc('Which work is generally regarded as the earliest known vanitas still life painted in the Netherlands?',['Jacques de Gheyn II’s panel of 1603','Pieter Claesz’s panel of 1630','Jan van Eyck’s Arnolfini Portrait','Rembrandt’s Night Watch'],'De Gheyn’s 1603 panel came first; the genre flourished from the 1620s onward.')]},
+'memento':{n:'Memento mori',src:['tateVanitas','mhClaesz'],q:[
+ tap('Tap the most direct reminder of death in this still life.','vanitas','skull','The skull is the plainest memento mori: a reminder that you too must die.'),
+ mc('What does the Latin phrase memento mori mean?',['Remember you must die','Seize the day','All is vanity','Peace be with you'],'Memento mori still lifes remind viewers of the shortness and fragility of life.'),
+ mc('In Pieter Claesz’s Vanitas Still Life (1630), what is the only touch of blue?',['The ribbon of the watch','The skull','The candle flame','The glass'],'Claesz used brown and green, plus a dash of blue for the watch ribbon. He needed no more colour to look true to life.')]},
+'vobjects':{n:'Objects that carry messages',src:['tateVanitas','mhClaesz','ngSteen'],q:[
+ tap('Tap the extinguished candle.','vanitas','candle','Extinguished candles are classic vanitas symbols of how fragile life is.'),
+ mc('Claesz’s 1630 vanitas brings together a snuffed-out candle, an empty glass, a watch and…?',['A skull','A lute','A globe','A map'],'Each object conveys the same message of mortality.'),
+ mc('In Steenwyck’s Allegory of the Vanities of Human Life, what do the musical instruments suggest?',['Pleasure','War','Prayer','The seasons'],'Skull for the brevity of life, instruments for pleasure, a pocket watch for passing time: all futile in the face of death.')]},
+'time':{n:'Time running out',src:['ngSteen','ngTreck'],q:[
+ tap('Tap the object that measures the time running out.','vanitas','hourglass','Hourglasses and watches show time passing, and with it, life.'),
+ mt('Match each object to its message',[['Skull','The brevity of life'],['Pocket watch','The passing of time'],['Musical instruments','Pleasure'],['Soap bubbles','They burst and disappear']],'The National Gallery reads these objects in Steenwyck’s and Treck’s vanitas paintings.'),
+ mc('In Jan Jansz. Treck’s Vanitas Still Life (1648), how is the hourglass shown?',['Overturned','Full of sand','Shattered','Gilded'],'Treck paints an overturned hourglass beside a skull, a straw for blowing bubbles and a spent pipe.')]},
+'bubble':{n:'The soap bubble',src:['ngTreck','metFlexner','metDeGheyn'],q:[
+ tap('Tap the soap bubble.','vanitas','bubble','Bubbles burst and disappear, like a human life.'),
+ mc('The skull-and-bubble theme is summed up as “homo bulla”. What does it mean?',['Man is a bubble','Life is sweet','Time flies','Know yourself'],'The Latin phrase compares a human life to a bubble.'),
+ mc('In De Gheyn’s 1603 vanitas, images float inside a large bubble: a torture wheel, a leper’s rattle. What do they refer to?',['Human folly','The four seasons','The signs of the zodiac','The painter’s family'],'The skull, bubble, cut flowers and smoking urn evoke the brevity of life; the images in the bubble point to human folly.')]},
+'peeters':{n:'Clara Peeters’ hidden self-portraits',src:['pradoPeeters','mhPeeters','pradoWork'],q:[
+ mc('What did Clara Peeters hide in reflections on goblets and jugs?',['Her own self-portrait','A tiny skull','Her patron’s coat of arms','A map of Antwerp'],'She often painted herself reflected on the surfaces of vases and goblets.'),
+ mc('In Still Life with Cheeses, Almonds and Pretzels, where did Peeters sign her full name?',['On the blade of the knife','On the cheese rind','On the table edge','On a folded letter'],'She usually signed “CLARA P”, but here wrote her full name on the silver bridal knife, and painted her face in the pewter lid of the jug.'),
+ mc('The Prado suggests a reason for her many signatures and reflected self-portraits. Which?',['An assertion as a woman in a profession dominated by men','A rule of the Antwerp guild','A way to price her paintings','A religious vow'],'Her self-portraits appear in at least eight works.')]},
+'genre':{n:'Still life as a genre',src:['mhStill','mhSlow'],q:[
+ tf('Still life became an independent genre only in the 17th century.',true,'Flowers and fruit appeared earlier, in Roman frescoes and medieval religious art, but not as the main subject.'),
+ mc('Why were still lifes so popular in the 17th-century Netherlands and Flanders?',['Wealthy people wanted them for their homes','Churches required them','Guild law demanded them','They were cheap prints'],'A painting was also a status symbol, often showing exotic goods from distant regions.'),
+ mc('Which city produced the earliest meal still lifes?',['Antwerp','Haarlem','Amsterdam','Paris'],'From 1600 onwards, artists such as Clara Peeters and Osias Beert painted laid tables in Antwerp.')]},
+/* Arnolfini */
+'arn-mirror':{n:'The convex mirror',src:['ngArn'],q:[
+ tap('Tap the convex mirror on the back wall.','arnolfini','mirror','The mirror shows the whole room compressed and contorted.'),
+ mc('What does the mirror reflect that we cannot otherwise see?',['Two men coming in through a door','The painter’s studio','A garden','The couple’s children'],'Two men enter the room behind us; one of them raises his arm, as the man in the painting does.'),
+ mc('Tiny roundels on the mirror’s frame show what?',['Scenes from the Passion of Christ','The signs of the zodiac','The couple’s ancestors','The months of the year'],'Ten short spokes each hold a miniature Passion scene.')]},
+'arn-sign':{n:'“Jan van Eyck was here”',src:['ngArn'],q:[
+ mc('Above the mirror, van Eyck wrote a Latin line. What does it say?',['Jan van Eyck was here. 1434','Remember you must die','Love conquers all','Made in Bruges'],'“Johannes de Eyck fuit hic. 1434.”'),
+ mc('Given the inscription, who might the two men in the mirror be?',['Van Eyck himself and a companion, arriving on a visit','The couple’s two sons','Two priests','Duke Philip and his son'],'The National Gallery raises this possibility: the painter and his servant at the door.'),
+ mc('What physical trace of the painter can be found in the paint?',['His thumbprint near the dog’s leg','A hair from his beard','His initials in the floorboards','A coin pressed into the frame'],'He used fingers and brush handles as well as brush points, and left a thumbprint.')]},
+'arn-wealth':{n:'Wealth on display',src:['ngArn'],q:[
+ tap('Tap the fruit that signals the couple’s wealth.','arnolfini','oranges','Even the carelessly scattered oranges indicate wealth.'),
+ mc('Why do the oranges signal wealth?',['Such fruit was extremely expensive','They were a sign of the Church','They meant a wedding','They were a Bruges emblem'],'Every object was chosen to proclaim wealth and status without seeming to ape the aristocracy.'),
+ mc('The room looks completely real, but close looking reveals an inconsistency. Which?',['There isn’t enough space for the chandelier','The window is upside down','The floor is a painted carpet','The bed has no legs'],'There is also no sign of a fireplace.')]},
+'arn-dog':{n:'Who is in the room',src:['ngArn','ngVanEyck'],q:[
+ tap('Tap the small dog, a common sign of faithfulness in marriage.','arnolfini','dog','Dogs were a common sign of faithfulness in marriage.'),
+ tf('The woman in the Arnolfini Portrait is pregnant.',false,'She is not, though she might look it: she is holding up her bulky gown, as ladies commonly did.'),
+ mc('Who are the couple probably?',['Giovanni di Nicolao di Arnolfini, an Italian merchant in Bruges, and his wife','Philip the Good and Isabella of Portugal','Jan van Eyck and his wife','A Florentine banker and his sister'],'The full title is “Portrait of Giovanni(?) Arnolfini and his Wife”: the question mark is deliberate.')]},
+'arn-candle':{n:'Candle and shoes',src:['ngArn'],q:[
+ tap('Tap the chandelier.','arnolfini','candle','The brass chandelier holds one lit candle and one that has been snuffed out.'),
+ tap('Tap the man’s discarded overshoes.','arnolfini','shoes','His muddy pattens (overshoes) lie on the floor.'),
+ mc('How many candles burn in the chandelier?',['One, beside one snuffed out','All of them','None','Two'],'A single lit candle in a room lit by daylight.')]},
+'vaneyck-oil':{n:'How van Eyck painted',src:['ngArn','ngVanEyck'],q:[
+ mc('What is the Arnolfini Portrait painted on?',['Oil on an oak panel','Fresco on plaster','Tempera on canvas','Watercolour on paper'],'Oil on wood, probably oak, 82.2 × 60 cm.'),
+ mc('Besides brush points, what else did van Eyck paint with?',['His fingers and brush handles','Sponges','Feathers','Palette knives'],'The painting was surprisingly quickly and freely painted.'),
+ mc('From 1425, whom did van Eyck serve as painter?',['Philip the Good, Duke of Burgundy','The Pope','The King of France','The Medici'],'In 1428 Philip sent him to Portugal to paint his future wife, Isabella.')]},
+/* Annunciation */
+'lily':{n:'The white lily',src:['ngLippi','ngGiannicola','metMemling'],q:[
+ tap('Tap the vase of white lilies.','annunciation','lilies','The lilies stand on the low wall that divides the picture in two.'),
+ mc('In Annunciation scenes, what do white lilies symbolise?',['The Virgin Mary’s purity','Royal power','Death','Springtime'],'A traditional symbol of the Virgin’s purity, often held by Gabriel himself.'),
+ mc('In Memling’s Annunciation, which other object shares the lily’s meaning of purity?',['A carafe of water that light passes through uncorrupted','A burning candle','A loaf of bread','A golden crown'],'And the empty candleholder signifies Mary’s coming role as bearer of Christ, light of the world.')]},
+'dove':{n:'The dove',src:['ngLippi'],q:[
+ tap('Tap the dove.','annunciation','dove','The dove is the symbol of the Holy Ghost.'),
+ mc('In Lippi’s Annunciation, where does the dove fly?',['Towards Mary’s belly','Towards Gabriel','Out of the window','Into the garden'],'It marks the moment of Christ’s conception.'),
+ tap('A hand reaches out of a deep blue cloud. Tap it.','annunciation','hand','The hand of God appears from a cloud that represents the heavens, sending the dove.')]},
+'hortus':{n:'The enclosed garden',src:['ngLippi'],q:[
+ tap('Tap the garden behind the low wall.','annunciation','garden','A wildflower garden lies behind the wall.'),
+ mc('The enclosed garden, hortus conclusus, symbolises what?',['Mary’s virginity','Paradise lost','The Medici estates','The seasons'],'A walled garden was a symbol of the Virgin’s virginity.'),
+ mc('Why would an Annunciation suit a Florentine room in particular?',['Its feast day, 25 March, was the first day of the Florentine year','Florence was founded on that day','The Medici were all named Gabriel','It was the city’s only legal subject'],'Lippi’s panel probably hung above the door of Piero de’ Medici’s study, whose ceiling showed the months.')]},
+'medici':{n:'Medici emblems',src:['ngLippi'],q:[
+ tap('Tap Gabriel’s wings.','annunciation','wings','They are painted with great detail, like a peacock’s.'),
+ mc('Why did Lippi probably paint the wings with such care?',['Peacock wings were also a Medici symbol','Peacocks were cheap to study','Gabriel was always shown as a peacock','The pigment was a gift'],'The panel came from the Medici palace in Florence.'),
+ mc('What does the Medici emblem carved into the marble show?',['Two feathers encircled by a diamond ring','A lion holding a lily','Six red balls','A crowned eagle'],'The emblem links the work to Piero de’ Medici.')]},
+'gabriel':{n:'A vocabulary of sacred symbols',src:['ngGiannicola','ngCrivelli','ngDuccio'],q:[
+ mc('In many Annunciations, what does the archangel Gabriel hold?',['A lily','A sword','A book','A palm branch'],'A traditional symbol of the Virgin’s purity.'),
+ mt('Match each symbol to its meaning',[['Lily','The Virgin’s purity'],['Dove','The Holy Ghost'],['Goldfinch','Christ’s Passion'],['Peacock','The Resurrection']],'Crivelli’s Annunciation uses the goldfinch and peacock; Lippi’s the dove and lilies.'),
+ mc('In Duccio’s Annunciation, Gabriel holds a white staff tipped with what?',['A fleur-de-lis, a stylised lily','A cross','A star','An olive leaf'],'A vase of lilies also stands at the centre of the image.')]},
+/* Fauvism */
+'fauve-name':{n:'Les fauves',src:['tateFauve','tateSalon'],q:[
+ mc('What does “les fauves” mean?',['The wild beasts','The fools','The children','The thieves'],'A critic’s insult that became the movement’s name.'),
+ mc('Who coined the name, and where?',['Louis Vauxcelles, at the 1905 Salon d’Automne','Louis Leroy, at Nadar’s studio','Roger Fry, in London','Matisse himself, in Collioure'],'He saw the work of Matisse and Derain at the Salon d’Automne in Paris.'),
+ mc('What was the Salon d’Automne, founded in 1903?',['An alternative exhibition for innovative artists','The royal academy’s show','An art auction','A school of painting'],'Fauvism came to public attention there in 1905. It is still held every year.')]},
+'collioure':{n:'Summer in Collioure',src:['tateFauve','smkCollioure'],q:[
+ mc('Where did Matisse and Derain spend the summer of 1905 painting together?',['Collioure','Giverny','Arles','Venice'],'Collioure is in the South of France.'),
+ tf('The paintings they showed in 1905 came out of that summer in Collioure.',true,'Those canvases were what Vauxcelles saw at the Salon d’Automne.'),
+ mc('Which painter was not part of the Fauve circle?',['Claude Monet','Georges Braque','Raoul Dufy','Maurice de Vlaminck'],'Tate lists Braque, Dufy, Rouault and Vlaminck alongside Matisse and Derain.')]},
+'fauve-colour':{n:'Colour set free',src:['tateFauve'],q:[
+ tf('Fauve painters used bold, non-naturalistic colour, often straight from the tube.',true,'Loose, wild dabs of paint and simplified forms.'),
+ mc('Why place complementary colours side by side?',['They make each other look brighter','They dry faster','They are cheaper','They hide mistakes'],'Fauves were interested in 19th-century colour theory, especially complementaries.'),
+ mc('Fauvism extended the post-impressionism of Van Gogh, combined with the neo-impressionism of whom?',['Georges Seurat','J.M.W. Turner','Jean-Auguste-Dominique Ingres','Gustave Courbet'],'They also rejected traditional three-dimensional space for flat areas of colour.')]},
+'green-line':{n:'The Green Line',src:['smkGreen','smkColl'],q:[
+ mc('Matisse’s 1905 portrait of his wife is known as…',['The Green Line','The Red Studio','Blue Nude','The Dance'],'Portrait of Madame Matisse. The Green Line, 1905.'),
+ mc('Which museum holds The Green Line?',['SMK, the National Gallery of Denmark','The Louvre','MoMA','Tate Modern'],'It hangs in Copenhagen, in the exhibition French Art 1900–1930.'),
+ mc('How did SMK come to own 25 works by Matisse?',['A 1927 donation by the engineer Johannes Rump','A purchase from Matisse’s family in 1960','A gift from the French state','An exchange with MoMA'],'Rump donated his collection of French art to the museum in 1927.')]},
+'cutouts':{n:'Drawing with scissors',src:['momaCut','momaOceania'],q:[
+ mc('How did Matisse describe making his late cut-outs?',['Drawing with scissors','Painting with light','Building with paper','Sculpting with colour'],'He also called it cutting directly into vivid colour.'),
+ mc('Who painted the sheets of paper with gouache before Matisse cut them?',['His studio assistants','Matisse himself, always','A paper factory','Picasso'],'Matisse then cut forms and pinned them into compositions that were later mounted.'),
+ mc('Memory of Oceania, one of the largest cut-outs, was inspired by his 1930 trip to where?',['Tahiti','Morocco','Japan','New York'],'He made it in Nice in 1952–53, when bedridden and in failing health.')]},
+'fauve-legacy':{n:'After Fauvism',src:['tateFauve'],q:[
+ tf('Fauvism lasted for several decades.',false,'It ran from about 1905 to 1910; by 1908 most of the main artists had moved on.'),
+ mc('Braque went on to develop which movement with Picasso?',['Cubism','Surrealism','Pop Art','Futurism'],'For many, Fauvism was a transitional stage.'),
+ mc('Renewed interest in which painter pulled many Fauves towards order and structure?',['Cézanne','Turner','Raphael','Rubens'],'Matisse, though, kept bright colour and simple shapes throughout his career.')]},
+/* Van Gogh */
+'sn-place':{n:'Where The Starry Night was made',src:['momaAudio','momaPilgrim','momaThomson'],q:[
+ mc('Van Gogh painted The Starry Night in June 1889 while staying where?',['An asylum in Saint-Rémy','A hotel in Paris','His brother’s flat','A ship at sea'],'It was inspired by the view from his window at the asylum, where he spent a year receiving treatment.'),
+ tf('The Starry Night shows exactly what Van Gogh saw from his window.',false,'The hills came from the view, but much was imaginary, including the town and, most likely, the cypress.'),
+ mc('How did Van Gogh and his brother Theo judge the painting?',['Vincent was not satisfied, and it displeased Theo','Both called it his masterpiece','Theo sold it at once','Vincent never mentioned it, but Theo loved it'],'Painted from memories and taking risks, it later became one of the world’s most recognised works.')]},
+'sn-sky':{n:'The night sky',src:['momaSN','momaStore'],q:[
+ tap('Tap the moon, which dominates the sky at right.','stars','moon','MoMA describes a sky dominated by the bright moon at right and Venus at centre left.'),
+ mc('Which planet does MoMA identify as the bright star at centre left?',['Venus','Mars','Jupiter','Saturn'],'With this sky, the painting embraced mood, expression, symbol and sentiment.'),
+ mc('Van Gogh described the view “a long time before sunrise, with nothing but…” what?',['The morning star','The moon','The church bells','The cypress'],'He wrote this to his brother Theo.')]},
+'cypress':{n:'The cypress',src:['momaSN','vgmCypress','metVG'],q:[
+ tap('Tap the cypress tree in the foreground.','stars','cypress','It rises from the bottom of the canvas and connects land and sky.'),
+ mc('Van Gogh compared the cypress’s shape and proportions to what?',['An Egyptian obelisk','A candle flame','A church spire','A sword'],'He found it beautiful in lines and proportions.'),
+ mc('Van Gogh called the cypress’s colour “that difficult shade of…”',['Bottle green','Emerald','Olive','Sea blue'],'It was the dark note in a sun-drenched landscape, the hardest to hit off exactly.')]},
+'sn-paint':{n:'Paint you can feel',src:['momaAudio','momaSN','momaVirtual'],q:[
+ tap('Tap the church steeple rising above the village.','stars','spire','A hushed village of humble houses surrounds a church whose steeple rises sharply above the hills.'),
+ mc('How did Van Gogh apply the paint in The Starry Night?',['In thick layers of rhythmic brushstrokes','In thin transparent glazes','In tiny dots of pure colour','With a spray'],'Mostly deep blues and vivid yellows, giving a highly textured surface.'),
+ mc('In which year did MoMA acquire The Starry Night?',['1941','1889','1935','1990'],'It has been a visitor favourite since it first appeared at MoMA’s 1935 Van Gogh retrospective.')]},
+'sunflowers':{n:'The Sunflowers',src:['vgmSun'],q:[
+ mc('Where did Van Gogh paint his famous Sunflowers?',['Arles','Paris','Amsterdam','Auvers-sur-Oise'],'He painted them in Arles, in the south of France, in 1888 and 1889.'),
+ mc('Van Gogh wrote that the sunflower paintings communicated what?',['Gratitude','Grief','Ambition','Loneliness'],'They had special significance for him.'),
+ mc('How many large canvases of sunflowers in a vase did he paint?',['Five','Two','Twelve','Fifty'],'With three shades of yellow “and nothing else”: proof that one colour could be endlessly eloquent.')]},
+'yellow-house':{n:'The Yellow House',src:['vgmSouth'],q:[
+ mc('What did Van Gogh hope to create in Arles?',['A Studio of the South, an artists’ colony','A school for children','A gallery to sell his work','A printing workshop'],'He rented four rooms in the Yellow House on Place Lamartine.'),
+ mc('Which painter moved into the Yellow House in late October 1888?',['Paul Gauguin','Émile Bernard','Henri de Toulouse-Lautrec','Claude Monet'],'He was the first, and as it turned out the last, artist to move in.'),
+ tf('Van Gogh and Gauguin agreed about art.',false,'They worked hard together but had very different views, which led to frequent, heated discussions.')]},
+'post-imp':{n:'Post-Impressionism',src:['tatePost'],q:[
+ mc('Post-Impressionism usually names four painters: Cézanne, Gauguin, Seurat and…',['Van Gogh','Monet','Matisse','Manet'],'The term describes the changes in Impressionism from about 1886.'),
+ mc('Who coined the term Post-Impressionism, and when?',['Roger Fry, in 1910','Louis Leroy, in 1874','Louis Vauxcelles, in 1905','Van Gogh, in 1889'],'For his London exhibition Manet and the Post-Impressionists.'),
+ mt('Match each painter to how he changed Impressionism',[['Cézanne','More rigour in painting from nature'],['Seurat','A scientific basis for light and colour'],['Gauguin','Imaginative subject matter'],['Van Gogh','Colour expressing his inner world']],'Tate’s summary of the four directions.')]},
+/* Women of Impressionism */
+'cradle':{n:'The Cradle',src:['orsayCradle'],q:[
+ mc('Morisot showed The Cradle (1872) at the 1874 exhibition. What did that make her?',['The first woman to exhibit with the group','The youngest exhibitor','The group’s founder','The prize winner'],'It is undeniably her most famous painting.'),
+ mc('Who watches over the sleeping baby in The Cradle?',['Morisot’s sister Edma','Morisot’s mother','A hired nurse','Morisot herself'],'Edma draws the cradle’s net curtain between us and the baby: a gesture of intimacy and protection.'),
+ mc('The Cradle is the first appearance in Morisot’s work of which subject?',['Motherhood','Landscape','Self-portraiture','Still life'],'Motherhood later became one of her favourite subjects.')]},
+'morisot-career':{n:'Morisot’s career',src:['orsayMorisot'],q:[
+ tf('Morisot took part in all but one of the Impressionist group exhibitions.',true,'She showed every time except once.'),
+ mc('Which group exhibition did she miss?',['1879','1874','1886','1877'],'She took part in all of them except in 1879.'),
+ mc('Who invited Morisot to the 1874 exhibition, against the advice of Manet and Puvis de Chavannes?',['Edgar Degas','Claude Monet','Auguste Renoir','Camille Pissarro'],'She accepted, and became one of the most innovative Impressionists.')]},
+'morisot-manet':{n:'Morisot and the Manets',src:['metManetDegas','metManetPrint','marmottanHome'],q:[
+ mc('In 1874 Morisot married whom?',['Eugène Manet, Édouard’s younger brother','Claude Monet','Edgar Degas','Auguste Renoir'],'That same year she exhibited with Degas at the first Impressionist exhibition.'),
+ tf('Édouard Manet exhibited at the first Impressionist exhibition.',false,'Manet declined the invitations to take part.'),
+ mc('Which museum holds the world’s leading collections of both Monet and Morisot?',['Musée Marmottan Monet, Paris','Musée d’Orsay','The Met','National Gallery, London'],'It is housed in Paul Marmottan’s former townhouse.')]},
+'parasol':{n:'Woman with a Parasol',src:['ngaParasol','ngaTour'],q:[
+ mc('Who are the figures in Monet’s Woman with a Parasol (1875)?',['His wife Camille and their son Jean','Morisot and her sister','Two models from Paris','Queen Victoria and a page'],'Monet worked quickly to record the moment.'),
+ mc('Camille’s dress reads as white. What is it mostly painted with?',['Strokes of pale blue and grey, with touches of yellow','Pure white paint','Pink and gold','Unpainted canvas'],'Another case of light made from colour, not from white paint.'),
+ mc('Which museum holds Woman with a Parasol?',['National Gallery of Art, Washington','Musée d’Orsay, Paris','Musée Marmottan Monet','Art Institute of Chicago'],'It came from the Collection of Mr. and Mrs. Paul Mellon.')]},
+'imp-subjects':{n:'Painting modern life',src:['orsay1874','orsayParcours','tateImp'],q:[
+ mc('What did the Impressionists mostly paint?',['Scenes of modern life and landscapes','Ancient myths','Battle scenes','Saints and martyrs'],'A little “clan of rebels” painted modern life and open-air landscapes, in pale hues and with a light touch.'),
+ tf('The Impressionist group was homogeneous, all painting in one shared style.',false,'The Musée d’Orsay stresses its great diversity of temperaments, subjects and methods.'),
+ mc('From which year did the artists themselves start to claim the word “impressionism”?',['1877','1874','1886','1900'],'They adopted it as a reply to Leroy’s 1874 mockery.')]}
+};
+for(const k in C)C[k].id=k;
+
+const UNITS=[
+ {id:'light',t:'Light on water',m:'impressionism',scene:'lilies',artist:'monet',tags:{light:3,nature:2,color:1},cs:['imp-name','first-exh','plein-air','col-shadow','giverny','series']},
+ {id:'vanitas',t:'Symbols of time',m:'dutch',scene:'vanitas',artist:'peeters',tags:{symbol:3,story:1},cs:['vanitas-word','memento','vobjects','time','bubble','peeters','genre']},
+ {id:'arnolfini',t:'A room full of clues',m:'northern',scene:'arnolfini',artist:'vaneyck',tags:{symbol:2,story:3},cs:['arn-mirror','arn-sign','arn-wealth','arn-dog','arn-candle','vaneyck-oil']},
+ {id:'annunciation',t:'Reading a sacred scene',m:'florence',scene:'annunciation',artist:'lippi',tags:{symbol:3,story:2},cs:['lily','dove','hortus','medici','gabriel']},
+ {id:'fauve',t:'Colour as feeling',m:'fauvism',scene:'sea',artist:'matisse',tags:{color:3,emotion:2},cs:['fauve-name','collioure','fauve-colour','green-line','cutouts','fauve-legacy']},
+ {id:'starry',t:'Night and the cypress',m:'post',scene:'stars',artist:'vangogh',tags:{emotion:3,symbol:1,nature:1},cs:['sn-place','sn-sky','cypress','sn-paint','sunflowers','yellow-house','post-imp']},
+ {id:'modern',t:'Women of Impressionism',m:'impressionism',scene:'garden',artist:'morisot',tags:{nature:2,light:1,story:2},cs:['first-exh','cradle','morisot-career','morisot-manet','parasol','imp-subjects']}];
+
+const MOV={
+ northern:{n:'Northern Renaissance',w:'1400s',d:'Jan van Eyck is one of the supreme figures of the Northern Renaissance. Nine painted portraits by him are known, and the National Gallery in London is showing them all together for the first time, until 11 April 2027.',src:['ngVanEyckExh']},
+ florence:{n:'Renaissance Florence',w:'1400s',d:'The Annunciation was an extremely popular subject in Florence. Fra Filippo Lippi painted his version for the Medici, probably to hang above a door in their palace, and filled it with their emblems.',src:['ngLippi']},
+ dutch:{n:'Dutch and Flemish still life',w:'1600s',d:'Still life became an independent genre in the 17th century and was hugely popular in the Netherlands and Flanders, where wealthy people hung them at home. Painters specialised in fruit, flowers or vanitas, whose objects remind us that life is short.',src:['mhStill','tateVanitas']},
+ impressionism:{n:'Impressionism',w:'1860s–1886',d:'Monet and other Paris-based artists began developing Impressionism in the early 1860s: everyday scenes painted on the spot, with brushwork broken into dabs to catch the fleeting quality of light. They held eight independent exhibitions between 1874 and 1886.',src:['tateImp','orsayParcours']},
+ post:{n:'Post-Impressionism',w:'from about 1886',d:'A term coined by Roger Fry in 1910 for the changes in Impressionism from about 1886, usually limited to Cézanne, Gauguin, Seurat and Van Gogh. Van Gogh painted from nature but used colour and brushwork to express his inner world.',src:['tatePost']},
+ fauvism:{n:'Fauvism',w:'about 1905–1910',d:'The painting of Matisse, Derain and their circle, with strong, non-naturalistic colour and fierce brushwork. It was one of the first avant-garde movements of the 20th century and an early step toward abstraction.',src:['tateFauve']}};
+
+const ART={
+ monet:{n:'Claude Monet',d:'1840–1926',m:'impressionism',scene:'lilies',unit:'light',bio:'A key figure of Impressionism. His Impression, Sunrise, shown in 1874, gave the movement its name. In the 1890s he painted series such as Rouen Cathedral, recording one motif at different times of day. He settled in Giverny in 1883, created his water-lily pond from 1893 and painted the Water Lilies cycle, almost 300 canvases, until his death in 1926.',works:['Impression, Sunrise, 1872 · Musée Marmottan Monet','Woman with a Parasol, 1875 · National Gallery of Art, Washington','Rouen Cathedral series, 1890s · Musée d’Orsay, Musée Marmottan Monet and others','Water Lilies cycle · Musée de l’Orangerie'],look:['Shadows painted in colour','The same motif at many hours','Reflections on water'],src:['metMonet','marmottanRouen','fondPond','orangerie']},
+ morisot:{n:'Berthe Morisot',d:'1841–1895',m:'impressionism',scene:'garden',unit:'modern',bio:'One of the most innovative Impressionists. Invited by Degas, she showed The Cradle at the first exhibition in 1874, the first woman to exhibit with the group, and took part in every group show except 1879. In 1874 she married Eugène Manet, Édouard’s younger brother.',works:['The Cradle, 1872 · Musée d’Orsay','Works at the Musée Marmottan Monet, home to the world’s leading Morisot collection'],look:['Intimate family scenes','Motherhood','Rapid, feathery brushwork'],src:['orsayMorisot','orsayCradle','metManetDegas','marmottanHome']},
+ vangogh:{n:'Vincent van Gogh',d:'1853–1890',m:'post',scene:'stars',unit:'starry',bio:'He decided to become an artist at 27 and in ten years made over 800 paintings. In Arles in 1888 he painted his Sunflowers and shared the Yellow House with Gauguin. In 1889 he spent a year at the asylum in Saint-Rémy, where he painted The Starry Night and his cypresses.',works:['Sunflowers, 1888–89 · Van Gogh Museum and others','The Starry Night, June 1889 · MoMA, New York','Cypresses, 1889 · The Met, New York'],look:['Thick, rhythmic strokes','Cypresses like obelisks','Yellow in many shades'],src:['metVG','vgmSouth','vgmSun','momaSN']},
+ matisse:{n:'Henri Matisse',d:'1869–1954',m:'fauvism',scene:'sea',unit:'fauve',bio:'With André Derain he led Fauvism, whose strong colour caused a stir at the 1905 Salon d’Automne. He kept its bright colour and simple shapes all his life. In his last decade, assistants painted paper with gouache and he cut it into shapes, a method he called drawing with scissors.',works:['Portrait of Madame Matisse. The Green Line, 1905 · SMK, Copenhagen','Landscape near Collioure, 1905 · SMK, Copenhagen','Memory of Oceania, 1952–53 · MoMA, New York'],look:['Colour that does not describe','Complementary contrasts','Flat areas of colour'],src:['tateFauve','smkGreen','momaCut','momaOceania']},
+ vaneyck:{n:'Jan van Eyck',d:'active 1422, died 1441',m:'northern',scene:'arnolfini',unit:'arnolfini',bio:'From 1425 he worked in Bruges and Lille as painter to Philip the Good, Duke of Burgundy, who in 1428 sent him to Portugal to paint his future wife. His Arnolfini Portrait is signed and dated 1434. All nine of his known painted portraits are together at the National Gallery, London, until 11 April 2027.',works:['The Arnolfini Portrait, 1434 · National Gallery, London','Portrait of a Man (Self Portrait?), 1433 · National Gallery, London'],look:['Reflections in metal and glass','Objects that proclaim status','A painter who signs as a witness'],src:['ngVanEyck','ngVanEyckExh','ngArn']},
+ peeters:{n:'Clara Peeters',d:'1588/1589 – after 1636',m:'dutch',scene:'vanitas',unit:'vanitas',bio:'An Antwerp innovator of still life: the earliest meal still lifes came from Antwerp, by artists such as Peeters. Almost nothing is known of her life, but she painted tiny self-portraits reflected in goblets and jugs in at least eight works, perhaps as an assertion in a profession dominated by men.',works:['Still Life with Flowers, a Silver-gilt Goblet…, 1611 · Museo del Prado','Still Life with Cheeses, Almonds and Pretzels, c. 1615 · Mauritshuis'],look:['Reflections on metal','Textures of cheese and butter','Her signature on a knife'],src:['mhPeeters','mhSlow','pradoPeeters','pradoWork']},
+ claesz:{n:'Pieter Claesz',d:'1597/1598–1661',m:'dutch',scene:'vanitas',unit:'vanitas',bio:'A Haarlem painter known for still lifes in a limited palette. In his Vanitas Still Life of 1630, a snuffed-out candle, an empty glass, a watch and a skull each carry the same message: memento mori.',works:['Vanitas Still Life, 1630 · Mauritshuis, The Hague'],look:['Browns and greens, one dash of blue','A snuffed-out candle','A watch'],src:['mhClaesz']},
+ lippi:{n:'Fra Filippo Lippi',d:'about 1406–1469',m:'florence',scene:'annunciation',unit:'annunciation',bio:'A Florentine painter and monk. His Annunciation of about 1450–3 came from the Medici palace in Florence, where it probably hung above a door, and is full of Medici emblems.',works:['The Annunciation, about 1450–3 · National Gallery, London','Seven Saints, its companion panel · National Gallery, London'],look:['Lilies on a low wall','A dove and the hand of God','Peacock wings'],src:['ngLippi']}};
+
+const WORKS=[
+ {t:'The Arnolfini Portrait',a:'vaneyck',y:1434,ys:'1434',mus:'National Gallery, London',scene:'arnolfini',tags:{symbol:3,story:3},why:'Every object proclaims status, and the painter signs as a witness.'},
+ {t:'The Annunciation',a:'lippi',y:1451,ys:'about 1450–3',mus:'National Gallery, London',scene:'annunciation',tags:{symbol:3,story:2},why:'Lilies, a dove and Medici emblems on one panel.'},
+ {t:'Vanitas Still Life',a:'claesz',y:1630,ys:'1630',mus:'Mauritshuis, The Hague',scene:'vanitas',tags:{symbol:3,story:1},why:'A candle, a glass, a watch and a skull: memento mori.'},
+ {t:'Impression, Sunrise',a:'monet',y:1872,ys:'1872',mus:'Musée Marmottan Monet, Paris',scene:'sunrise',tags:{light:3,color:1},why:'The canvas that named a movement.'},
+ {t:'Woman with a Parasol',a:'monet',y:1875,ys:'1875',mus:'National Gallery of Art, Washington',scene:'garden',tags:{light:2,nature:2,story:1},why:'A white dress made of blue, grey and yellow.'},
+ {t:'The Starry Night',a:'vangogh',y:1889,ys:'June 1889',mus:'MoMA, New York',scene:'stars',tags:{emotion:3,symbol:2,nature:1},why:'Mood, expression and symbol in a night sky.'},
+ {t:'Landscape near Collioure',a:'matisse',y:1905,ys:'1905',mus:'SMK, Copenhagen',scene:'sea',tags:{color:3,emotion:2},why:'A study for The Joy of Life, from the Fauve summer.'},
+ {t:'Water Lilies cycle',a:'monet',y:1915,ys:'late 1890s–1926',mus:'Musée de l’Orangerie, Paris',scene:'lilies',tags:{light:3,nature:3},why:'Almost 300 paintings of one pond.'}];
+
+const U=Object.fromEntries(UNITS.map(u=>[u.id,u]));
+const TAG={light:'Light & atmosphere',color:'Expressive colour',symbol:'Symbols & meaning',nature:'Nature',emotion:'Emotion',story:'Stories & clues'};
+const TAGC={light:'var(--ice)',color:'var(--blush)',symbol:'var(--lav)',nature:'var(--sage)',emotion:'var(--rose)',story:'var(--gold)'};
+const TIER=['','Foundations','Go deeper','Expert'];
+const PICKS=[
+ {id:'lilies',t:'Light dissolving on water',tags:{light:2,nature:2}},
+ {id:'vanitas',t:'Objects that whisper about time',tags:{symbol:3,story:1}},
+ {id:'sea',t:'Colour turned up loud',tags:{color:3,emotion:1}},
+ {id:'stars',t:'A sky that churns and glows',tags:{emotion:3,symbol:1}},
+ {id:'arnolfini',t:'A room hiding many clues',tags:{story:2,symbol:2}},
+ {id:'annunciation',t:'A sacred scene full of signs',tags:{symbol:2,story:2}}];
+const HS={
+ vanitas:{candle:[.18,.47,.11],skull:[.44,.58,.14],hourglass:[.78,.48,.14],bubble:[.62,.33,.09],glass:[.6,.6,.07]},
+ arnolfini:{dog:[.47,.87,.08],candle:[.53,.09,.09],oranges:[.1,.55,.07],mirror:[.5,.4,.08],shoes:[.13,.91,.06],man:[.33,.55,.1],woman:[.68,.6,.12]},
+ stars:{cypress:[.17,.5,.15],spire:[.58,.6,.07],moon:[.86,.14,.09]},
+ sunrise:{sun:[.4,.3,.08],boat:[.3,.66,.09]},
+ annunciation:{lilies:[.5,.44,.09],dove:[.62,.29,.06],garden:[.38,.42,.09],wings:[.12,.26,.11],hand:[.5,.1,.07],gabriel:[.21,.6,.09],mary:[.8,.6,.1]}};
+const HSN={candle:'the candle',skull:'the skull',hourglass:'the hourglass',bubble:'the bubble',glass:'the glass',dog:'the dog',oranges:'the oranges',mirror:'the mirror',shoes:'the shoes',man:'the man',woman:'the woman',cypress:'the cypress',spire:'the steeple',moon:'the moon',sun:'the sun',boat:'a boat',lilies:'the lilies',dove:'the dove',garden:'the garden',wings:'the wings',hand:'the hand of God',gabriel:'Gabriel',mary:'Mary'};
+const srcLinks=ids=>ids.map(k=>`<a href="${SRC[k][1]}" target="_blank" rel="noopener">${SRC[k][0]}</a>`).join(' · ');
+
+/* ---------- state ---------- */
+const day=(o=0)=>{const d=new Date();d.setDate(d.getDate()+o);return`${d.getFullYear()}-${d.getMonth()+1}-${d.getDate()}`};
+const fresh=()=>({picks:[],level:'some',goal:20,xp:0,tday:'',txp:0,streak:0,last:'',m:{},story:{},asked:0,right:0});
+let S=null;try{S=JSON.parse(localStorage.getItem('etude-v2'))}catch(e){}
+const save=()=>{try{localStorage.setItem('etude-v2',JSON.stringify(S))}catch(e){}};
+let tab='path',L=null,O=null;
+const lv=id=>S.m[id]||0;
+const prof=()=>{const p={};for(const k in TAG)p[k]=0;(S?.picks||[]).forEach(id=>{const k=PICKS.find(x=>x.id===id);if(k)for(const t in k.tags)p[t]+=k.tags[t]});return p};
+const score=tags=>{const p=prof();let s=0,m=0;for(const t in tags)s+=tags[t]*p[t];for(const t in p)m+=p[t];return m?s/m:0};
+const pct=tags=>{const all=[...UNITS,...WORKS].map(x=>score(x.tags)),mx=Math.max(...all,.01);return Math.round(62+36*score(tags)/mx)};
+const order=()=>UNITS.slice().sort((a,b)=>score(b.tags)-score(a.tags));
+const todayXP=()=>S.tday===day()?S.txp:0;
+function addXP(n){const t=day();if(S.tday!==t){S.tday=t;S.txp=0}S.txp+=n;S.xp+=n;if(S.last!==t){S.streak=S.last===day(-1)?S.streak+1:1;S.last=t}save()}
+const streak=()=>S.last===day()||S.last===day(-1)?S.streak:0;
+/* a node is done when every concept of the unit is mastered at that tier (or has no question there) */
+const tierDone=(u,t)=>u.cs.every(id=>lv(id)>=t||!C[id].q[t-1]);
+const nodeDone=(u,k)=>k<3?tierDone(u,k+1):!!S.story[u.id];
+const known=u=>u.cs.filter(id=>lv(id)>0).length;
+const shared=id=>UNITS.filter(u=>u.cs.includes(id)).map(u=>u.id);
+const totalKnown=()=>Object.keys(C).filter(id=>lv(id)>0).length;
+
+/* ---------- views ---------- */
+function header(){
+ $('#tabs').innerHTML=[['path','Learn','path'],['explore','Explore','compass'],['you','You','user']].map(([k,l,i])=>`<button data-act="tab" data-k="${k}" class="${tab===k?'on':''}" aria-current="${tab===k}">${ic(i)}${l}</button>`).join('');
+ $('#stats').innerHTML=`<span title="Day streak">${ic('sun')}${streak()}</span><span class="xpw" title="Petals (XP)">${ic('petal')}${S.xp}</span>`;
+}
+function viewPath(){
+ const ord=order();let found=false;
+ return `<div class="col">${ord.map((u,ui)=>{
+  const mv=MOV[u.m],n=u.cs.length,k0=known(u);
+  const ext=u.cs.filter(id=>lv(id)>0&&shared(id).length>1).length;
+  const nodes=[0,1,2,3].map(k=>{
+   let st='lock';const dn=nodeDone(u,k);if(dn)st='done';else if(!found){st='cur';found=true}
+   const ico=st==='done'?'check':st==='lock'?'lock':k===3?'book':'brush';
+   const lab=k<3?TIER[k+1]:'Artist story';
+   return `<div class="nwrap" style="--x:${[0,56,0,-56][k]}px"><button class="node ${st}" data-act="node" data-u="${u.id}" data-k="${k}" ${st==='lock'?'disabled':''} aria-label="${lab}, ${st==='cur'?'next':st}">${ic(ico)}</button><span class="nl ${st}">${lab}</span></div>`}).join('');
+  return `<section class="unit" id="u-${u.id}"><div class="ban">${art(u.scene,ui+3)}</div><div class="uh"><div><button class="lab linkish" data-act="mov" data-m="${u.m}">${mv.n}</button><h2>${u.t}</h2></div><span class="pct">${pct(u.tags)}% match</span></div>
+  <p class="meta">${k0} of ${n} concepts learned${ext?` · ${ext} already known from another unit, so you won’t see ${ext>1?'them':'it'} again at the same level`:''}</p><div class="nodes">${nodes}</div></section>`}).join('')}
+ <p class="note">Every lesson fact comes from an official museum or institution page, linked after each answer. Paintings are brushed live in the app as studies, not reproductions.</p></div>`;
+}
+function ringSVG(){const g=S.goal,v=Math.min(1,todayXP()/g),R=36,Cc=2*Math.PI*R;return`<svg class="ring" viewBox="0 0 84 84"><circle cx="42" cy="42" r="${R}" fill="none" stroke="var(--line)" stroke-width="7"/><circle cx="42" cy="42" r="${R}" fill="none" stroke="var(--sage)" stroke-width="7" stroke-linecap="round" stroke-dasharray="${Cc*v} ${Cc}" transform="rotate(-90 42 42)"/><text x="42" y="48" text-anchor="middle" font-family="Cormorant Garamond" font-size="22" fill="currentColor">${Math.round(v*100)}%</text></svg>`}
+function side(){
+ const p=prof(),m=Math.max(1,...Object.values(p)),top=WORKS.slice().sort((a,b)=>score(b.tags)-score(a.tags))[0];
+ return `<div class="card goal">${ringSVG()}<div><h3 style="margin:0 0 4px">Daily goal</h3><div class="note" style="font-size:15px">${todayXP()} of ${S.goal} petals today · ${streak()} day streak · ${totalKnown()} concepts learned</div></div></div>
+ <div class="card"><h3>Your taste</h3><div class="bars">${Object.keys(TAG).map(k=>`<div class="bar"><span>${TAG[k]}</span><i><b style="width:${p[k]/m*100}%;background:${TAGC[k]}"></b></i><span>${Math.round(p[k]/m*100)}%</span></div>`).join('')}</div></div>
+ <div class="card pick"><p class="lab">Matched for you · ${pct(top.tags)}%</p><button class="tile" data-act="artist" data-a="${top.a}"><div class="art">${art(top.scene,11)}</div><h3>${top.t}</h3><p>${ART[top.a].n}, ${top.ys} · ${top.mus}. ${top.why}</p></button></div>`;
+}
+function viewExplore(){
+ const works=WORKS.slice().sort((a,b)=>score(b.tags)-score(a.tags)),byYear=WORKS.slice().sort((a,b)=>a.y-b.y);
+ return `<h2 class="ttl">Explore</h2><p class="note" style="font-size:16px;margin:0">Paintings, artists and movements, ordered by how well they match your taste.</p>
+ <section class="sec"><h2>Paintings you may love</h2><div class="grid">${works.map((w,i)=>`<button class="tile" data-act="artist" data-a="${w.a}"><div class="art">${art(w.scene,20+i)}</div><p class="lab">${pct(w.tags)}% match</p><h3>${w.t}</h3><p>${ART[w.a].n}, ${w.ys}. ${w.mus}.</p></button>`).join('')}</div></section>
+ <section class="sec"><h2>Through time</h2><div class="tl">${byYear.map(w=>`<button class="tlr yr" data-act="artist" data-a="${w.a}"><b>${w.ys}</b><span>${w.t}<small>${ART[w.a].n} · ${w.mus}</small></span></button>`).join('')}</div></section>
+ <section class="sec"><h2>Movements</h2><div class="grid">${Object.entries(MOV).map(([k,m])=>`<button class="tile mv" data-act="mov" data-m="${k}"><p class="lab">${m.w}</p><h3>${m.n}</h3><p>${m.d.split('. ')[0]}.</p></button>`).join('')}</div></section>
+ <section class="sec"><h2>Artists</h2><div class="grid">${Object.entries(ART).map(([k,a],i)=>`<button class="tile" data-act="artist" data-a="${k}"><div class="art">${art(a.scene,40+i)}</div><p class="lab">${MOV[a.m].n}</p><h3>${a.n}</h3><p>${a.d}</p></button>`).join('')}</div></section>`;
+}
+function viewYou(){
+ const acc=S.asked?Math.round(S.right/S.asked*100):0,all=Object.keys(C).length;
+ const lib=order().map(u=>`<div class="lib"><h3>${u.t}</h3>${u.cs.map(id=>{const c=C[id],l=lv(id),tiers=c.q.length;return`<div class="cr"><span class="dots3" aria-label="${l} of ${tiers} levels">${[1,2,3].slice(0,tiers).map(t=>`<i class="${l>=t?'on':''}"></i>`).join('')}</span><span>${c.n}<small>${l?TIER[l]+' reached':'Not started'}${shared(id).length>1?' · shared with another unit':''}</small></span></div>`}).join('')}</div>`).join('');
+ return `<div class="col"><h2 class="ttl">Your study</h2>
+ <div class="kpis"><div><b>${streak()}</b>day streak</div><div><b>${S.xp}</b>petals</div><div><b>${totalKnown()}/${all}</b>concepts</div><div><b>${acc}%</b>accuracy</div></div>
+ <div style="display:grid;gap:20px">${side()}</div>
+ <section class="sec"><h2 style="font-size:32px;margin-bottom:6px">What you know</h2><p class="note" style="margin:0 0 14px;font-size:15px">Each concept has up to three levels. Once you answer a level correctly, it is never asked again: the next lesson goes one level deeper.</p>${lib}</section>
+ <section class="sec"><h2 style="font-size:32px;margin-bottom:8px">Settings</h2>
+ <p class="lab">Level</p><div class="seg">${[['new','New to art'],['some','Know some'],['deep','Studied art']].map(([k,l])=>`<button data-act="set" data-f="level" data-v="${k}" class="${S.level===k?'on':''}">${l}</button>`).join('')}</div>
+ <p class="lab">Daily goal</p><div class="seg">${[10,20,30].map(g=>`<button data-act="set" data-f="goal" data-v="${g}" class="${S.goal===g?'on':''}">${g} petals</button>`).join('')}</div>
+ <div class="seg"><button data-act="retake">Retake the taste quiz</button><button data-act="reset">Reset progress</button></div></section></div>`;
+}
+function render(){
+ header();
+ const m=$('#main'),sd=$('#side'),w=$('#wrap');
+ m.innerHTML=tab==='path'?viewPath():tab==='explore'?viewExplore():viewYou();
+ w.classList.toggle('solo',tab==='you');sd.innerHTML=tab==='you'?'':side();sd.hidden=tab==='you';
+ paintAll(document);
+}
+
+/* ---------- sheets ---------- */
+function sheet(html){const s=$('#sh');s.innerHTML=`<div class="shi" role="dialog" aria-modal="true"><button class="shx" data-act="close" aria-label="Close">${ic('x')}</button>${html}</div>`;s.hidden=false;paintAll(s)}
+function artistSheet(k,story){
+ const a=ART[k],u=U[a.unit];
+ const ready=story&&tierDone(u,3)&&!S.story[u.id];
+ sheet(`<div class="art">${art(a.scene,5)}</div><div class="shb"><button class="lab linkish" data-act="mov" data-m="${a.m}">${MOV[a.m].n}</button><p class="lab" style="margin-top:-8px">${a.d}</p><h2>${a.n}</h2><p>${a.bio}</p>
+ <p class="lab">Key works</p><ul>${a.works.map(w=>`<li>${w}</li>`).join('')}</ul>
+ <p class="lab">What to look for</p><div class="tags">${a.look.map(t=>`<span>${t}</span>`).join('')}</div>
+ <p class="src">Sources: ${srcLinks(a.src)}</p>
+ <div class="row">${ready?`<button class="btn sage" data-act="read" data-u="${u.id}">Mark story as read · +5 petals</button>`:''}<button class="btn ghost" data-act="go" data-u="${u.id}">Go to “${u.t}”</button></div></div>`);
+}
+function movSheet(k){
+ const m=MOV[k],us=UNITS.filter(u=>u.m===k),as=Object.entries(ART).filter(([,a])=>a.m===k);
+ sheet(`<div class="art">${art(us[0].scene,9)}</div><div class="shb"><p class="lab">${m.w}</p><h2>${m.n}</h2><p>${m.d}</p>
+ <p class="src">Sources: ${srcLinks(m.src)}</p>
+ <div class="row">${as.map(([id,a])=>`<button class="btn ghost" data-act="artist" data-a="${id}">About ${a.n}</button>`).join('')}${us.map(u=>`<button class="btn" data-act="go" data-u="${u.id}">Study “${u.t}”</button>`).join('')}</div></div>`);
+}
+
+/* ---------- onboarding ---------- */
+function onboard(step){
+ O=O||{picks:S?.picks?.slice()||[],level:S?.level||'some',goal:S?.goal||20};O.step=step;
+ const ob=$('#ob'),dots=`<div class="dots">${[0,1,2,3].map(i=>`<i class="${i<=step?'on':''}"></i>`).join('')}</div>`;let h='';
+ if(step===0)h=`<h1 class="mark caps">Étude</h1><p style="font-size:19px;margin:0;max-width:34ch">Learn to read paintings, one small lesson a day.</p>${dots}<h2 style="font-size:34px">Which of these pulls you in?</h2><p class="note" style="margin:-12px 0 0;font-size:15px">Choose up to three. Your path is built from them.</p>
+ <div class="obg">${PICKS.map((p,i)=>`<button class="opt ${O.picks.includes(p.id)?'on':''}" data-act="pick" data-p="${p.id}" aria-pressed="${O.picks.includes(p.id)}"><div class="art">${art(p.id,60+i)}</div><span>${p.t}</span></button>`).join('')}</div>
+ <div><button class="btn" data-act="ob" data-s="1" ${O.picks.length?'':'disabled'}>Continue</button></div>`;
+ if(step===1)h=`${dots}<h2 style="font-size:34px">How much do you know about art?</h2><div style="display:grid;gap:10px">${[['new','I’m new to art','Fewer choices per question.'],['some','I know some','A museum visit now and then.'],['deep','I studied art','Four choices; prove a level once and move straight on.']].map(([k,l,s])=>`<button class="choice ${O.level===k?'on':''}" data-act="lvl" data-v="${k}"><b>${l}</b><small>${s}</small></button>`).join('')}</div><p class="note" style="margin:0;font-size:15px">Whatever you choose, a concept you answer correctly is never taught again at the same level.</p><div class="row"><button class="btn ghost" data-act="ob" data-s="0">Back</button><button class="btn" data-act="ob" data-s="2">Continue</button></div>`;
+ if(step===2)h=`${dots}<h2 style="font-size:34px">Pick a daily goal</h2><div style="display:grid;gap:10px">${[[10,'Casual','About 5 minutes a day'],[20,'Regular','About 10 minutes a day'],[30,'Serious','About 15 minutes a day']].map(([g,l,s])=>`<button class="choice ${O.goal===g?'on':''}" data-act="goalp" data-v="${g}"><b>${l} · ${g} petals</b><small>${s}</small></button>`).join('')}</div><div class="row"><button class="btn ghost" data-act="ob" data-s="1">Back</button><button class="btn" data-act="ob" data-s="3">Build my path</button></div>`;
+ if(step===3){S=Object.assign(S||fresh(),{picks:O.picks,level:O.level,goal:O.goal});const ord=order();
+  h=`${dots}<p class="lab">Your path begins with</p><h2 style="font-size:clamp(40px,7vw,60px)">${ord[0].t}</h2><div style="aspect-ratio:16/7;border-radius:3px;overflow:hidden">${art(ord[0].scene,3)}</div>
+  <div class="tl">${ord.map((u,i)=>`<div class="tlr" style="grid-template-columns:2.5em minmax(0,1fr) auto"><span class="caps" style="font-size:24px">${['I','II','III','IV','V','VI','VII'][i]}</span><span>${u.t}<small>${MOV[u.m].n} · ${ART[u.artist].n}</small></span><span class="pct">${pct(u.tags)}%</span></div>`).join('')}</div>
+  <div class="row"><button class="btn ghost" data-act="ob" data-s="2">Back</button><button class="btn" data-act="obdone">Start learning</button></div>`;save()}
+ ob.innerHTML=`<div class="ob">${h}</div>`;ob.hidden=false;ob.scrollTop=0;paintAll(ob);
+}
+
+/* ---------- lessons ---------- */
+function shuffle(a,r){for(let i=a.length-1;i>0;i--){const j=r()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a}
+function prep(cid,r){
+ const c=C[cid],tier=lv(cid)+1,q=c.q[tier-1],x={...q,cid,tier,retry:false};
+ if(q.t==='mc'){let o=q.o.map((t,i)=>({t,ok:i===0}));if(S.level==='new')o=[o[0],...shuffle(o.slice(1),r).slice(0,2)];x.opts=shuffle(o,r)}
+ if(q.t==='match'){x.L=shuffle(q.pairs.map((p,i)=>({t:p[0],i})),r);x.R=shuffle(q.pairs.map((p,i)=>({t:p[1],i})),r);x.got=[];x.miss=0;x.pl=null}
+ return x;
+}
+/* builds a lesson only from concepts not yet mastered at this tier: learned material is never repeated */
+function startLesson(uid,k){
+ const u=U[uid],t=k+1,r=rng(Date.now()%99991);
+ const ids=u.cs.filter(id=>lv(id)<t&&C[id].q[lv(id)]);
+ if(!ids.length){render();return}
+ L={uid,k,qs:shuffle(ids,r).map(id=>prep(id,r)),i:0,hearts:5,right:0,sel:null,checked:false,learned:[],missed:new Set(),r};
+ $('#ov').hidden=false;drawQ();
+}
+function drawQ(){
+ const q=L.qs[L.i],ov=$('#ov');let body='';
+ if(q.t==='mc')body=`<div class="ans">${q.opts.map((o,i)=>`<button data-act="sel" data-v="${i}" class="${L.sel===i?'on':''}"><kbd>${i+1}</kbd>${o.t}</button>`).join('')}</div>`;
+ if(q.t==='tf')body=`<div class="ans tf">${[['true','True'],['false','False']].map(([v,l],i)=>`<button data-act="sel" data-v="${v}" class="${String(L.sel)===v?'on':''}"><kbd>${i+1}</kbd>${l}</button>`).join('')}</div>`;
+ if(q.t==='tap')body=`<div class="tap" id="tap">${art(q.scene,13)}</div><p class="note" style="margin:0">Tap on the painting, then check.</p>`;
+ if(q.t==='match')body=`<div class="mt"><div>${q.L.map(o=>`<button data-act="ml" data-i="${o.i}" class="${q.got.includes(o.i)?'ok':q.pl===o.i?'on':''}" ${q.got.includes(o.i)?'disabled':''}>${o.t}</button>`).join('')}</div><div>${q.R.map(o=>`<button data-act="mr" data-i="${o.i}" class="${q.got.includes(o.i)?'ok':''}" ${q.got.includes(o.i)?'disabled':''}>${o.t}</button>`).join('')}</div></div>`;
+ const kind={mc:'Choose the answer',tf:'True or false?',tap:'Find it in the painting',match:'Tap the pairs'}[q.t];
+ ov.innerHTML=`<div class="ls"><div class="lt"><button class="x" data-act="quit" aria-label="Leave lesson">${ic('x')}</button><div class="prog"><b style="width:${L.i/L.qs.length*100}%"></b></div><span class="hearts">${ic('heart')}${L.hearts}</span></div>
+ <div class="lb"><p class="lab">${kind}</p><p class="cpt"><span class="tier t${q.tier}">${TIER[q.tier]}</span>${C[q.cid].n}${q.retry?' · second try':''}</p><h2>${q.q}</h2>${body}</div>
+ <div class="lf" id="lf"><div class="lfi"><span></span><button class="btn" id="chk" data-act="check" ${L.sel===null?'disabled':''}>Check</button></div></div></div>`;
+ ov.scrollTop=0;paintAll(ov);
+}
+function ring(x,y,cls=''){const t=$('#tap');const d=document.createElement('div');d.className='ringm '+cls;d.style.left=x*100+'%';d.style.top=y*100+'%';t.appendChild(d)}
+function tapAt(e){
+ if(L.checked)return;const t=$('#tap'),b=t.getBoundingClientRect(),x=(e.clientX-b.left)/b.width,y=(e.clientY-b.top)/b.height,u=Math.min(b.width,b.height);
+ const hs=HS[L.qs[L.i].scene];let hit=null,best=1e9;
+ for(const k in hs){const[a,c,rr]=hs[k],d=Math.hypot((x-a)*b.width,(y-c)*b.height);if(d<rr*u*1.15&&d<best){best=d;hit=k}}
+ t.querySelectorAll('.ringm').forEach(n=>n.remove());ring(x,y);L.sel={hit};$('#chk').disabled=false;
+}
+function check(){
+ const q=L.qs[L.i];let ok=false,ans='';
+ if(q.t==='mc'){ok=q.opts[L.sel].ok;ans=q.opts.find(o=>o.ok).t+'.';document.querySelectorAll('.ans button').forEach((b,i)=>{b.disabled=true;if(q.opts[i].ok)b.classList.add('ok');else if(i===L.sel)b.classList.add('bad')})}
+ if(q.t==='tf'){ok=String(q.a)===L.sel;ans=(q.a?'True.':'False.');document.querySelectorAll('.ans button').forEach(b=>{b.disabled=true;if(b.dataset.v===String(q.a))b.classList.add('ok');else if(b.dataset.v===L.sel)b.classList.add('bad')})}
+ if(q.t==='tap'){ok=L.sel.hit===q.a;const[a,c]=HS[q.scene][q.a];ring(a,c,'ok');ans=`It’s ${HSN[q.a]}.${L.sel.hit&&!ok?` You tapped ${HSN[L.sel.hit]}.`:''}`}
+ if(q.t==='match'){ok=q.miss===0;ans=q.miss?`${q.miss} wrong pairing${q.miss>1?'s':''} on the way.`:''}
+ L.checked=true;S.asked++;
+ if(ok){L.right++;S.right++;if(lv(q.cid)<q.tier){S.m[q.cid]=q.tier;L.learned.push(q.cid)}}
+ else{L.hearts--;L.missed.add(q.cid);if(!q.retry){const again=prep(q.cid,L.r);again.retry=true;L.qs.push(again)}}
+ save();
+ const lf=$('#lf');lf.className='lf '+(ok?'ok':'bad');
+ lf.innerHTML=`<div class="lfi"><div style="flex:1 1 300px"><h3>${ok?['Beautifully seen.','Exactly.','You have the eye.'][L.i%3]:'Not quite.'}</h3><p>${!ok&&ans?`<b>${ans}</b> `:''}${q.why}</p><p class="src">Source: ${srcLinks(C[q.cid].src)}</p>${!ok&&!q.retry?'<p class="src">This one comes back at the end of the lesson.</p>':''}</div><button class="btn ${ok?'sage':'rose'}" id="chk" data-act="next">Continue</button></div>`;
+ $('#chk').focus();$('.hearts').innerHTML=ic('heart')+L.hearts;
+}
+function next(){L.i++;L.sel=null;L.checked=false;if(L.hearts<=0||L.i>=L.qs.length)finish();else drawQ()}
+function finish(){
+ const u=U[L.uid],out=L.hearts<=0,t=L.k+1,complete=tierDone(u,t),gain=L.right*2+(complete?5:0);
+ addXP(gain);
+ const left=u.cs.filter(id=>lv(id)<t&&C[id].q[t-1]).map(id=>C[id].n);
+ const acc=Math.round(L.right/Math.max(1,L.i)*100);
+ $('#ov').innerHTML=`<div class="end"><div class="art">${art(u.scene,L.k+30)}</div><p class="lab">${u.t} · ${TIER[t]}</p><h2>${out?'Rest your eyes':complete?'Level complete':'Lesson complete'}</h2>
+ <div class="chips"><span>+${gain} petals</span><span>${acc}% accuracy</span><span>${streak()} day streak</span></div>
+ ${L.learned.length?`<div class="learned"><p class="lab">Learned at ${TIER[t]}</p><div class="tags">${L.learned.map(id=>`<span>${C[id].n}</span>`).join('')}</div></div>`:''}
+ ${left.length?`<p style="margin:0">Still to master here: ${left.join(', ')}. Only these will come back.</p>`:`<p style="margin:0">${t<3?`Next in this unit: the ${TIER[t+1]} level.`:'You have reached Expert on every concept in this unit.'}</p>`}
+ <div class="row" style="justify-content:center">${left.length?`<button class="btn ghost" data-act="again">Practise the rest now</button>`:''}<button class="btn" data-act="quit">Continue</button></div></div>`;
+ paintAll($('#ov'));
+}
+
+/* ---------- events ---------- */
+document.addEventListener('click',e=>{
+ if(e.target.closest('#tap')){tapAt(e);return}
+ const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act,D=b.dataset;
+ if(a==='tab'){tab=D.k;render();scrollTo(0,0)}
+ if(a==='node'){const k=+D.k;if(k===3)artistSheet(U[D.u].artist,true);else startLesson(D.u,k)}
+ if(a==='artist')artistSheet(D.a,false);
+ if(a==='mov')movSheet(D.m);
+ if(a==='close')$('#sh').hidden=true;
+ if(a==='read'){S.story[D.u]=1;addXP(5);$('#sh').hidden=true;render()}
+ if(a==='go'){$('#sh').hidden=true;tab='path';render();document.getElementById('u-'+D.u)?.scrollIntoView({block:'start'})}
+ if(a==='set'){S[D.f]=D.f==='goal'?+D.v:D.v;save();render()}
+ if(a==='retake'){O=null;onboard(0)}
+ if(a==='reset'){if(b.dataset.sure){const p=S.picks,l=S.level,g=S.goal;S=Object.assign(fresh(),{picks:p,level:l,goal:g});save();render()}else{b.dataset.sure=1;b.textContent='Tap again to erase progress'}}
+ if(a==='pick'){const i=O.picks.indexOf(D.p);if(i>=0)O.picks.splice(i,1);else{if(O.picks.length>=3)O.picks.shift();O.picks.push(D.p)}onboard(0)}
+ if(a==='lvl'){O.level=D.v;onboard(1)}
+ if(a==='goalp'){O.goal=+D.v;onboard(2)}
+ if(a==='ob')onboard(+D.s);
+ if(a==='obdone'){$('#ob').hidden=true;O=null;tab='path';render();scrollTo(0,0)}
+ if(a==='sel'&&L&&!L.checked){L.sel=L.qs[L.i].t==='mc'?+D.v:D.v;b.parentElement.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));$('#chk').disabled=false}
+ if(a==='ml'){L.qs[L.i].pl=+D.i;drawQ()}
+ if(a==='mr'){const q=L.qs[L.i];if(q.pl===null)return;if(q.pl===+D.i){q.got.push(q.pl);q.pl=null;if(q.got.length===q.pairs.length)L.sel=true;drawQ()}else{q.miss++;b.classList.add('bad');setTimeout(()=>b.classList.remove('bad'),500)}}
+ if(a==='check')check();
+ if(a==='next')next();
+ if(a==='again'){startLesson(L.uid,L.k)}
+ if(a==='quit'){$('#ov').hidden=true;L=null;render()}
+});
+$('#sh').addEventListener('click',e=>{if(e.target.id==='sh')$('#sh').hidden=true});
+document.addEventListener('keydown',e=>{
+ if(e.key==='Escape'&&!$('#sh').hidden){$('#sh').hidden=true;return}
+ if(!L||$('#ov').hidden)return;
+ const q=L.qs[L.i];
+ if(e.key==='Enter'){const c=$('#chk');if(c&&!c.disabled){e.preventDefault();c.click()}}
+ const n=+e.key;if(n&&!L.checked&&q&&(q.t==='mc'||q.t==='tf')){const bs=document.querySelectorAll('.ans button');if(bs[n-1])bs[n-1].click()}
+});
+if(S&&S.picks&&S.picks.length){render()}else{S=fresh();render();onboard(0)}
+
+}
+</script>
+</body>
+</html>
